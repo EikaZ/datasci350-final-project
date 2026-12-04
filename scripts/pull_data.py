@@ -29,18 +29,22 @@ import requests
 
 # The World Bank indicator code. This one is life expectancy at birth.
 # Browse the codes at https://data.worldbank.org/indicator
-INDICATOR = "SP.DYN.LE00.IN"
+INDICATORS = {
+    "gdp_per_capita": "NY.GDP.PCAP.PP.KD",
+    "life_expectancy": "SP.DYN.LE00.IN",
+    "fertility_rate": "SP.DYN.TFRT.IN",
+    "female_lfpr": "SL.TLF.CACT.FE.ZS",}
 
 # The countries you want, as ISO three-letter codes, joined by ";".
 # BRA is Brazil, IND is India, NGA is Nigeria, USA is the United States.
-COUNTRIES = "BRA;IND;NGA;USA"
+COUNTRIES = "CHN;JPN;KOR;CAN;USA;MEX"
 
 # The years to cover, written as "first:last".
 YEARS = "2000:2023"
 
 # A short, readable name for the output files. If you change it, change
 # the file name in report.qmd as well.
-OUTPUT_NAME = "life_expectancy"
+# OUTPUT_NAME = "life_expectancy"
 
 # ---------------------------------------------------------------------
 # The rest of the script rarely needs changing
@@ -148,30 +152,33 @@ def main() -> None:
     # mkdir(parents=True, exist_ok=True) creates data/raw/ if it is
     # missing, and stays quiet if it already exists.
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-
-    payload = fetch_indicator(INDICATOR, COUNTRIES, YEARS)
+    for output_name, indicator in INDICATORS.items():
+        #payload = fetch_indicator(INDICATOR, COUNTRIES, YEARS)
+        payload = fetch_indicator(indicator, COUNTRIES, YEARS)
 
     # Build and check the table before saving anything. If something is
     # wrong, the script stops here and your saved files stay as they were.
-    frame = tidy(payload)
-    check_years(frame, YEARS)
+        frame = tidy(payload)
+        check_years(frame, YEARS)
 
     # Save the untouched response as well as the table. If you later discover
     # a mistake in the tidying step, you can fix it without calling the API.
-    json_path = RAW_DIR / f"{OUTPUT_NAME}_raw.json"
-    json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"Saved the raw response to {json_path}")
+        #json_path = RAW_DIR / f"{OUTPUT_NAME}_raw.json"
+        json_path = RAW_DIR / f"{output_name}_raw.json"
+        json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        print(f"Saved the raw response to {json_path}")
 
     # index=False keeps pandas from adding its own row-number column,
     # which is not part of the data and would confuse anyone reading the CSV.
-    csv_path = RAW_DIR / f"{OUTPUT_NAME}.csv"
-    frame.to_csv(csv_path, index=False)
-    print(f"Saved {len(frame)} tidy rows to {csv_path}")
+        #csv_path = RAW_DIR / f"{OUTPUT_NAME}.csv"
+        csv_path = RAW_DIR / f"{output_name}.csv"
+        frame.to_csv(csv_path, index=False)
+        print(f"Saved {len(frame)} tidy rows to {csv_path}")
 
-    print("\nFirst few rows:")
-    print(frame.head())
+        print("\nFirst few rows:")
+        print(frame.head())
 
-    print("\nNow commit both files in data/raw/ to your repository.")
+    print("\nNow commit all files in data/raw/ to your repository.")
 
 
 # This line means "only run main() when the file is executed directly".
