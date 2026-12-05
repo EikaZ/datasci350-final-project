@@ -1,5 +1,5 @@
 ---
-title: "Your project title goes here"
+title: "Economic Growth, Health, and Family Change in Six Pacific-Rim Countries, 2000-2023"
 subtitle: "DATASCI 350: Data Science Computing"
 author:
   - "Erica Cao"
@@ -34,20 +34,17 @@ Aim for 1,500 to 2,500 words, not counting code.
 # Research question
 
 How is economic development related to population health, fertility, and women's participation in the workforce 
-in six East Asian and North American countries (China, Japan, South Korea, Canada, the United States, and Mexico) from 2000 to 2023?
+in six East Asian and North American countries (China, Japan, South Korea, Canada, the United States, and Mexico) between 2000 and 2023?
 
-We measure economic development by GDP per capita, population health by life expectancy, fertility by the total fertility rate, and women's participation in the workforce by the female labor force participation rate.
+We measure economic development with GDP per capita, population health with life expectancy at birth, fertility with the total fertility rate, and women’s participation in the workforce with the female labor force participation rate.
 
-We address four subquestions in this project:
+We address three subquestions in this project:
 
 1. **Economic growth and health:** How is growth in GDP per capita associated with changes in life expectancy?
 2. **Economic growth and birth rates:** How does growth in GDP per capita relate to changes in the fertility rate?
 3. **Economic growth and women's labor force participation:** What is the relationship between growth in GDP per capita and shifts in female labor force participation?
-4. **Fertility and women's labor force participation:** How do changes in the fertility rate correspond to shifts in female labor force participation?
 
-Changes in life expectancy, family size, and women's labor force participation raise questions about how economic progress connects to social and demographic transformations.
-Our group examines whether these indicators move together with economic growth, and whether growth appears to drive them or the other way around.
-We compare six countries across East Asia and North America from 2000 to 2023 to explore different national trajectories over a period long enough to capture substantial societal shifts.
+As countries grow richer, people tend to live longer, have fewer children, and change how they divide paid and unpaid work. These shifts raise the question of how closely economic progress is tied to social and demographic change. We examine whether these indicators move together with economic growth, and how far the patterns differ from one country to another. Because the analysis is descriptive, we describe associations and do not claim that growth causes the other changes. The six countries span a wide range of income levels and demographic histories, and the 24-year window is long enough to capture substantial social change, including the disruption of the COVID-19 pandemic.
 
 <!-- one sentence on what you found. A reader who stops here should still know what the report says. -->
 
@@ -64,8 +61,28 @@ Say how the data reached this report. The script in `scripts/pull_data.py`
 called the API once and saved the response to `data/raw/`. This report
 reads that saved copy. It never calls the API itself. -->
 
+All data come from the World Bank’s World Development Indicators (WDI), which we accessed through the World Bank Indicators API (version 2, https://api.worldbank.org/v2). The API is free and needs no key. We requested one indicator per call, for six countries and the years 2000 to 2023. @tbl-indicators lists the four indicators. 
+
+| Variable | World Bank code | Indicator name | Unit |
+|---|---|---|---|
+| GDP per capita | `NY.GDP.PCAP.PP.KD` | GDP per capita, PPP (constant 2021 international $) | International dollars at 2021 prices |
+| Life expectancy | `SP.DYN.LE00.IN` | Life expectancy at birth, total | Years |
+| Fertility rate | `SP.DYN.TFRT.IN` | Fertility rate, total | Births per woman |
+| Female labor force participation | `SL.TLF.CACT.FE.ZS` | Labor force participation rate, female (modeled ILO estimate) | % of women aged 15 and over |
+
+: The four World Bank indicators used in this report. {#tbl-indicators}
+
+We chose GDP per capita at purchasing power parity (PPP) in constant prices so that income can be compared both across countries and over time. Market exchange rates and inflation would otherwise distort both comparisons.
+
+The countries also differ widely in income: in 2000, GDP per capita in the United States was more than 13 times that of China. This gap is why RQ1 plots GDP per capita on a logarithmic scale.
+
+**How the data reached this report**: The script `scripts/pull_data.py` called the API once for each indicator and saved two files per indicator in `data/raw/`: the raw JSON response, exactly as the API sent it, and a tidy CSV with one row per country and year. The API’s metadata shows that the World Bank last updated the database on 11 November 2026, before we pulled it. This report reads only the saved CSV files and never calls the API itself, so it renders the same way on any machine, even when the API changes or is offline.
+
+**Structure of the data**: Each CSV file holds one indicator, with one row per country and year and five columns: `country_code`, `country`, `indicator`, `year`, and `value`. With 6 countries and 24 years, each indicator should have 144 rows. The pull script drops rows with no value, so a missing measurement would appear as a missing country-year rather than as an empty cell. @tbl-data-summary checks the row counts, duplicates, and gaps for each indicator.
+
 ```{python}
-#| label: data-summary
+#| label: tbl-data-summary
+#| tbl-cap: "Coverage of each indicator in the saved data snapshot."
 
 import duckdb
 
@@ -84,8 +101,12 @@ data_summary = duckdb.sql("""
     ORDER BY indicator
 """).df()
 
-print(data_summary.to_string(index=False))
+data_summary.set_index("indicator")
 ```
+
+The snapshot is complete. All four indicators have 144 rows, covering every country in every year from 2000 to 2023, for a total of 576 observations. There are no duplicate country-years and no missing values, so no observation had to be dropped or filled in, and every country contributes the same 24 years to each comparison.
+
+Limitations of the data are discussed in the [Limitations](#limitations) section.
 
 # Methods
 
@@ -195,10 +216,14 @@ Useful things to write about:
 - Indicators that measure something narrower than their name suggests.
 - Correlations you cannot read as causal, and why. -->
 
-## RQ1
-The analysis covers only six selected countries, so the findings may not generalize to other countries. 
-GDP per capita and life expectancy are national averages that can conceal regional differences and inequalities within each country. 
-Finally, this descriptive comparison cannot establish causation or distinguish the influence of income from that of other factors, such as healthcare access and education.
+## Data Limitations
+- Female labor force participation is a modeled estimate. The International Labour Organization (ILO) produces it by combining national labor force surveys with statistical models, which fill in years with no survey. Year-to-year changes in this series are therefore smoother, and less certain, than the figures suggest.
+- All data were retrieved from the World Development Indicators (WDI) update of 11 November 2026. Later updates may revise the most recent values, particularly for 2022 and 2023, so readers should treat those years as provisional. 
+
+## RQ1 Limitations
+The analysis covers only six selected countries, chosen by us rather than at random, so the findings may not generalize to other countries. 
+GDP per capita and life expectancy are national averages, which can hide regional differences and inequality within each country. 
+Finally, this descriptive comparison cannot establish causation, and it cannot separate the influence of income from that of other factors, such as access to healthcare and education.
 
 # Conclusion
 
@@ -206,11 +231,11 @@ Finally, this descriptive comparison cannot establish causation or distinguish t
 what you would need in order to go further. -->
 
 ## RQ1
-In general, growth in GDP per capita coincided with increases in life expectancy across the six countries from 2000 to 2023, with some exceptions.
-For instance, the United States had the highest income but lower life expectancy than Japan, South Korea, and Canada. 
+In general, growth in GDP per capita coincided with increases in life expectancy across the six countries from 2000 to 2023, with notable exceptions.
+The United States, for instance, had the highest income but a lower life expectancy than Japan, South Korea, and Canada. 
 These descriptive findings suggest an association rather than a causal relationship.
-To estimate the causal effect of GDP per capita on life expectancy, we would need additional data on factors such as healthcare spending, insurance coverage, education, and income inequality. 
-We would also need a research design that addresses confounding and reverse causality, as including these variables alone would not establish causation.
+To estimate the causal effect of GDP per capita on life expectancy, we would need further data on factors such as healthcare spending, insurance coverage, education, and income inequality. 
+We would also need a research design that addresses confounding and reverse causality, because adding these variables alone would not establish causation.
 
 # Use of AI
 
@@ -221,6 +246,7 @@ editing prose.
 Every group member must be able to explain any part of this submission. -->
 
 - ChatGPT and Claude were used to help modify the main() function in the pull script to download four indicators and save eight files.
+- For Data section, Claude was used to review the writing. 
 - For RQ1, ChatGPT drafted the plotting loop (colors, start and end markers, country labels, and legend entries) and the logarithmic GDP axis configuration. 
 For the remaining code, ChatGPT helped correct typos and indentation errors. 
 
@@ -229,5 +255,5 @@ For the remaining code, ChatGPT helped correct typos and indentation errors.
 Say who did what. One or two sentences per person is enough.
 
 - Eika Zhou: pulled script and collected all four datasets; implemented SQL and created the visualization for RQ1; drafted the research question, methods, results, limitations, and conclusion for RQ1 in the report.
-- Second group member: built the figures, wrote the results section.
+- Erica Cao: wrote and edited the Data section, its summary tables, and corresponding limitations; edited the wording of the research question and its description, and the RQ1 limitations and conclusion. 
 - Third group member: set up the container, edited the final report.
