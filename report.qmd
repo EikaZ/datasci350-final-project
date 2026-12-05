@@ -106,6 +106,39 @@ data_summary.set_index("indicator")
 
 The snapshot is complete. All four indicators have 144 rows, covering every country in every year from 2000 to 2023, for a total of 576 observations. There are no duplicate country-years and no missing values, so no observation had to be dropped or filled in, and every country contributes the same 24 years to each comparison.
 
+@tbl-data-endpoints compares each country at the **start** and **end** of the period. It shows where each country began and how far it moved on every indicator, which is the baseline for our three subquestions. Income grew unevenly: China's GDP per capita rose more than fivefold and South Korea's roughly doubled, while Mexico's grew by only about 7%. This spread is what lets us compare how the other indicators move with different amounts of growth. Because the table compares only two years, the table hides changes in between; the figures in the Results section plot every year.
+
+```{python}
+#| label: tbl-data-endpoints
+#| tbl-cap: "Each indicator in 2000 and 2023, by country. Source: World Bank."
+
+endpoints = duckdb.sql("""
+    SELECT country,
+           CASE indicator
+               WHEN 'NY.GDP.PCAP.PP.KD' THEN 'GDP per capita ($)'
+               WHEN 'SP.DYN.LE00.IN' THEN 'Life expectancy (years)'
+               WHEN 'SP.DYN.TFRT.IN' THEN 'Fertility rate (births per woman)'
+               WHEN 'SL.TLF.CACT.FE.ZS' THEN 'Female LFPR (%)'
+           END AS variable,
+           year,
+           value
+    FROM 'data/raw/*.csv'
+    WHERE year IN (2000, 2023)
+""").df()
+
+endpoints_table = endpoints.pivot_table(
+    index="country", columns=["variable", "year"], values="value")
+
+decimals = {"GDP per capita ($)": 0, "Life expectancy (years)": 1,
+            "Fertility rate (births per woman)": 2, "Female LFPR (%)": 1}
+for column in endpoints_table.columns:
+    endpoints_table[column] = endpoints_table[column].round(decimals[column[0]])
+    if decimals[column[0]] == 0:
+        endpoints_table[column] = endpoints_table[column].astype(int)
+
+endpoints_table
+```
+
 Limitations of the data are discussed in the [Limitations](#limitations) section.
 
 # Methods
@@ -246,7 +279,7 @@ editing prose.
 Every group member must be able to explain any part of this submission. -->
 
 - ChatGPT and Claude were used to help modify the main() function in the pull script to download four indicators and save eight files.
-- For Data section, Claude was used to review the writing. 
+- For Data section, Claude was used to review the writing. It also suggested to add the start-and-end table and explained to us how it could be relevant, so we ended up including it. 
 - For RQ1, ChatGPT drafted the plotting loop (colors, start and end markers, country labels, and legend entries) and the logarithmic GDP axis configuration. 
 For the remaining code, ChatGPT helped correct typos and indentation errors. 
 
