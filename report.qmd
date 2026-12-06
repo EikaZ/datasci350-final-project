@@ -380,6 +380,7 @@ For the remaining code, ChatGPT helped correct typos and indentation errors.
 
 Say who did what. One or two sentences per person is enough.
 
-- Eika Zhou: pulled script and collected all four datasets; implemented SQL and created the visualization for RQ1; drafted the research question, methods, results, limitations, and conclusion for RQ1 in the report.
+- Eika Zhou: pulled script and collected all four datasets; implemented SQL and created the visualization for RQ1; drafted the research question, methods, results, limitations, and conclusion for RQ1 in the report. Set up and tested the container. 
 - Erica Cao: wrote and edited the Data section, its summary tables, and corresponding limitations; edited the wording of the research question and its description, and the RQ1 limitations and conclusion. 
+- Bonnie Tan: Tested container locally. Designed RQ2 analysis. Completed all RQ2 parts, including methods, results, limitations, and conclusion. 
 - Third group member: set up the container, edited the final report.
