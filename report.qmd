@@ -168,7 +168,7 @@ We created a trajectory plot, with countries indicated with different colors and
 The circle notation indicates 2000, and a star indicates 2023. We used a log scale for GDP per capita to compare countries with large income differences. 
 Similar horizontal distances indicate similar GDP per capita percentage changes.  
 Additionally, we calculated each country's GDP per capita percentage changes and absolute fertility changes to compare how much each country changed from 2000 to 2023. 
-This is also a descriptive analysis for describing and lacks evidence for establishing a causal relationship. 
+This is also a descriptive analysis for describing association and lacks evidence for establishing a causal relationship. 
 
 ## RQ3: Economic growth and women's labor force participation
 For this subquestion, we used DuckDB to join GDP per capita and female labor force participation (LFPR) by country code and year, for all six countries from 2000 to 2023.
