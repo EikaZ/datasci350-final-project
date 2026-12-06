@@ -259,14 +259,42 @@ rq2_data = duckdb.sql("""
     ORDER BY g.country, g.year
     """).df()
 rq2_data.head()
-
 ```
 
 ```{python}
 rq2_data.shape
 ```
 
+```{python}
+#| label: fig-q2-path
+#| out-width: "100%"
+#| fig-cap: "GDP per capita (log scale) and fertility (2000-2023). Lines connect annual observations. Circles mark 2000 and stars mark 2023. GDP per capita is in constant 2021 international dollars (PPP). Source: World Bank."
 
+import matplotlib.pyplot as plt
+from matplotlib.ticker import StrMethodFormatter
+
+fig, ax = plt.subplots(figsize=(8,5))
+
+for country,group in rq2_data.groupby("country"):
+    line, = ax.plot(group["gdp_per_capita"], group["fertility_rate"],label=country)
+    color = line.get_color()
+    start, end = group.iloc[0], group.iloc[-1]
+    ax.scatter(start["gdp_per_capita"], start["fertility_rate"], color = color, marker = "o", s=40, zorder = 3)
+    ax.scatter(end["gdp_per_capita"], end["fertility_rate"], color = color, marker = "*", s=150, zorder = 3)
+ax.set_xscale("log")
+
+ax.set_xticks([5000,10000,20000,30000,50000,75000])
+ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+ax.minorticks_off()
+
+ax.set_xlabel("GDP per capita (log scale)")
+ax.set_ylabel("Fertility rate (births per woman)")
+ax.legend()
+plt.tight_layout()
+plt.show()
+```
+
+GDP per capital is measured in constant 2021 international dollars (PPP).
 
 # Limitations
 
