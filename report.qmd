@@ -19,18 +19,6 @@ execute:
   warning: false
 ---
 
-<!--
-How to use this file.
-
-Replace every section below with your own work. Keep the section
-headings, because they match the grading rubric.
-
-"echo: true" in the header above shows your code in the rendered
-report. The rubric asks for visible code, so leave that setting alone.
-
-Aim for 1,500 to 2,500 words, not counting code.
--->
-
 # Research question
 
 How is economic development related to population health, fertility, and women's participation in the workforce 
@@ -50,7 +38,7 @@ We examine whether these indicators move together with economic growth, and how 
 Since the analysis is descriptive, we describe associations and do not claim that economic growth causes these changes. 
 The six countries span a wide range of income levels and demographic histories, and the 24-year window is long enough to capture substantial social change.
 
-**Main findings**: one sentence on what you found. A reader who stops here should still know what the report says.
+**Main findings**: All six countries grew richer between 2000 and 2023, and in every one of them life expectancy rose and fertility fell, but the size of income growth did not predict the size of these changes. Female labor force participation showed no common direction: it rose in four countries but fell in China, the fastest-growing economy, and in the United States.
 
 
 # Data
@@ -143,14 +131,6 @@ endpoints_table
 Limitations of the data are discussed in the [Limitations](#limitations) section.
 
 # Methods
-
-<!--Explain what you did with the data, in plain language, before the code
-shows how you did it.
-
-The rubric does not reward complicated statistics. A careful set of
-descriptive statistics, correctly interpreted, scores better than an
-advanced method used incorrectly. Choose the method that fits your
-question. -->
 
 ## RQ1: Economic growth and health
 For this subquestion, we joined GDP per capita and life expectancy observations by country code and year for six countries from 2000 to 2023. 
@@ -439,15 +419,6 @@ The figure also shows a dip in 2020 in most countries, largest in Mexico (−3.9
 
 # Limitations
 
-<!--Be honest about what your data and your method cannot tell you.
-
-Useful things to write about:
-
-- Country-years with no measurement, and what dropping them does to your
-  comparison.
-- Indicators that measure something narrower than their name suggests.
-- Correlations you cannot read as causal, and why. -->
-
 ## Data Limitations
 - Female labor force participation is a modeled estimate. The International Labour Organization (ILO) produces it by combining national labor force surveys with statistical models, which fill in years with no survey. Year-to-year changes in this series are therefore smoother, and less certain, than the figures suggest.
 - All data were retrieved from the World Development Indicators (WDI) update of 11 November 2026. Later updates may revise the most recent values, particularly for 2022 and 2023, so readers should treat those years as provisional. 
@@ -466,9 +437,6 @@ China's decline may partly reflect these changes rather than women leaving jobs.
 The modeled nature of the series is also visible: China's rate falls by almost exactly 0.4 points every year from 2001 to 2010, which suggests these values come from the ILO model rather than from annual surveys.
 
 # Conclusion
-
-<!-- Answer the question you asked at the top. Say what you found, and say
-what you would need in order to go further. -->
 
 ## RQ1
 Between 2000 and 2023, all six countries recorded net increases in GDP per capita and life expectancy, with China and South Korea showing particularly large gains in both measures.
@@ -503,4 +471,4 @@ For the remaining code, ChatGPT helped correct typos and indentation errors.
 - Eika Zhou: Pulled script; Set up the initial container; Wrote research question; Completed all RQ1, including methods, results, limitations, and conclusion.
 - Erica Cao: wrote and edited the Data section, its summary tables, and corresponding limitations; edited the wording of the research question and its description, and the RQ1 limitations and conclusion. 
 - Bonnie Tan: Tested container locally. Designed RQ2 analysis. Completed all RQ2 parts, including methods, results, limitations, and conclusion. 
-- Sylvie Hu: Tested the container from a fresh clone. Completed all RQ3 parts, including the data join, figure, table of changes, methods, results, limitations, and conclusion.
+- Sylvie Hu: Tested the container from a fresh clone. Completed all RQ3 parts, including the data join, figure, table of changes, methods, results, limitations, and conclusion. Wrote the Main findings summary, removed dead code from the pull script, and wrote the README.
