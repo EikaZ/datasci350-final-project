@@ -401,6 +401,26 @@ plt.tight_layout()
 plt.show()
 ```
 
+```{python}
+#| label: tbl-rq3-changes
+#| tbl-cap: "Changes in GDP per capita (%) and female labor force participation (percentage points), 2000–2023, sorted by GDP growth."
+
+# Compare each country's 2000 row (s = start) with its 2023 row (e = end)
+rq3_changes = duckdb.sql("""
+    SELECT s.country,
+           ROUND(100 * (e.gdp_per_capita / s.gdp_per_capita - 1), 1)
+               AS gdp_change_pct,
+           ROUND(e.female_lfpr - s.female_lfpr, 1)
+               AS female_lfpr_change_pts
+    FROM rq3_data AS s
+    JOIN rq3_data AS e ON s.country_code = e.country_code
+    WHERE s.year = 2000 AND e.year = 2023
+    ORDER BY gdp_change_pct DESC
+""").df()
+
+rq3_changes
+```
+
 
 # Limitations
 
