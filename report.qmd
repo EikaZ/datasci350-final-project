@@ -359,7 +359,7 @@ We would also need a research design that addresses confounding and reverse caus
 ## RQ2
 In general, all six countries' GDP per capita increased and fertility rates decreased from 2000 to 2023, while larger increases in GDP per capita might not necessarily correspond to larger decreases in fertility rates. The results describe associations, so they cannot establish causation between GDP per capita increases and fertility rate decreases. 
 
-In order to go further, we will have to acquire and analyze data on potential confounders, such as education and family policies. We also have to adopt a research design that can handle confounding and reverse causality. 
+In order to go further, we will have to acquire and analyze data on potential confounders, such as education and family policies. We also have to adopt a research  design that can handle confounding and reverse causality. 
 
 # Use of AI
 
@@ -373,6 +373,8 @@ Every group member must be able to explain any part of this submission. -->
 - For Data section, Claude was used to review the writing. It also suggested to add the start-and-end table and explained to us how it could be relevant, so we ended up including it. 
 - For RQ1, ChatGPT drafted the plotting loop (colors, start and end markers, country labels, and legend entries) and the logarithmic GDP axis configuration. 
 For the remaining code, ChatGPT helped correct typos and indentation errors. 
+
+- For RQ2, ChatGPT helped revise my initial SQL query and drafted the SQL queries for selecting endpoint years and calculating changes. It also drafted the plotting loop and logarithmic GDP axis configuration. ChatGPT also helped fix grammar, unnatural English sentences, indentation errors, and typos.
 
 # Contribution statement
 
