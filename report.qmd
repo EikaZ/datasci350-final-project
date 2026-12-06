@@ -168,7 +168,7 @@ We created a trajectory plot, with countries indicated with different colors and
 The circle notation indicates 2000, and a star indicates 2023. We used a log scale for GDP per capita to compare countries with large income differences. 
 Similar horizontal distances indicate similar GDP per capita percentage changes.  
 Additionally, we calculated each country's GDP per capita percentage changes and absolute fertility changes to compare how much each country changed from 2000 to 2023. 
-This is also a descriptive analysis for describing association and lacks evidence for establishing a causal relationship. 
+This is also a descriptive analysis for describing and lacks evidence for establishing a causal relationship. 
 
 ## RQ3: Economic growth and women's labor force participation
 For this subquestion, we used DuckDB to join GDP per capita and female labor force participation (LFPR) by country code and year, for all six countries from 2000 to 2023.
@@ -428,6 +428,14 @@ rq3_changes = duckdb.sql("""
 rq3_changes
 ```
 
+Unlike life expectancy and fertility, female LFPR did not move in the same direction in all six countries (@fig-rq3-path). It rose in four countries and fell in China and the United States.
+
+@tbl-rq3-changes shows that the size of income growth did not predict the direction of change.
+China had by far the largest GDP growth (458%) but the largest fall in female LFPR (−7.7 points), and its line slopes steadily downward as income rose.
+Mexico had the smallest GDP growth (6.8%) but the largest rise (+8.5 points).
+Japan and South Korea, which both started below 50%, gained 5.7 and 6.7 points.
+As a result, the six countries became more alike: the gap between the highest and lowest rate narrowed from 29.0 points in 2000 to 13.8 points in 2023.
+The figure also shows a dip in 2020 in most countries, largest in Mexico (−3.9 points), which likely reflects the COVID-19 pandemic.
 
 # Limitations
 
