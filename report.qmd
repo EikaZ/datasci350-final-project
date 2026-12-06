@@ -36,7 +36,7 @@ Aim for 1,500 to 2,500 words, not counting code.
 How is economic development related to population health, fertility, and women's participation in the workforce 
 in six East Asian and North American countries (China, Japan, South Korea, Canada, the United States, and Mexico) between 2000 and 2023?
 
-We measure economic development with GDP per capita, population health with life expectancy at birth, fertility with the total fertility rate, and women’s participation in the workforce with the female labor force participation rate.
+We measure economic development with GDP per capita, population health with life expectancy at birth, fertility with the total fertility rate, and women's participation in the workforce with the female labor force participation rate.
 
 We address three subquestions in this project:
 
@@ -44,24 +44,19 @@ We address three subquestions in this project:
 2. **Economic growth and birth rates:** How does growth in GDP per capita relate to changes in the fertility rate?
 3. **Economic growth and women's labor force participation:** What is the relationship between growth in GDP per capita and shifts in female labor force participation?
 
-As countries grow richer, people tend to live longer, have fewer children, and change how they divide paid and unpaid work. These shifts raise the question of how closely economic progress is tied to social and demographic change. We examine whether these indicators move together with economic growth, and how far the patterns differ from one country to another. Because the analysis is descriptive, we describe associations and do not claim that growth causes the other changes. The six countries span a wide range of income levels and demographic histories, and the 24-year window is long enough to capture substantial social change, including the disruption of the COVID-19 pandemic.
+**Motivation**: As countries grow richer, people tend to live longer, have fewer children, and change how they divide paid and unpaid work. 
+These shifts raise the question of how closely economic progress is tied to social and demographic change. 
+We examine whether these indicators move together with economic growth, and how these patterns differ across countries. 
+Since the analysis is descriptive, we describe associations and do not claim that economic growth causes these changes. 
+The six countries span a wide range of income levels and demographic histories, and the 24-year window is long enough to capture substantial social change.
 
-<!-- one sentence on what you found. A reader who stops here should still know what the report says. -->
+**Main findings**: one sentence on what you found. A reader who stops here should still know what the report says.
+
 
 # Data
 
-<!--Describe your data. Answer these questions.
-
-- Which API did you use, and which indicator or endpoint?
-- Which countries, years, or units does your sample cover?
-- How many rows do you have, and how many values are missing?
-
-
-Say how the data reached this report. The script in `scripts/pull_data.py`
-called the API once and saved the response to `data/raw/`. This report
-reads that saved copy. It never calls the API itself. -->
-
-All data come from the World Bank’s World Development Indicators (WDI), which we accessed through the World Bank Indicators API (version 2, https://api.worldbank.org/v2). The API is free and needs no key. We requested one indicator per call, for six countries and the years 2000 to 2023. @tbl-indicators lists the four indicators. 
+All data come from the World Bank's World Development Indicators (WDI), which we accessed through the World Bank Indicators API (version 2, https://api.worldbank.org/v2).
+The API is free to access and requires no key. We requested one indicator per call, for six countries from 2000 to 2023. @tbl-indicators lists the four indicators. 
 
 | Variable | World Bank code | Indicator name | Unit |
 |---|---|---|---|
@@ -72,13 +67,16 @@ All data come from the World Bank’s World Development Indicators (WDI), which 
 
 : The four World Bank indicators used in this report. {#tbl-indicators}
 
-We chose GDP per capita at purchasing power parity (PPP) in constant prices so that income can be compared both across countries and over time. Market exchange rates and inflation would otherwise distort both comparisons.
+We chose GDP per capita at purchasing power parity (PPP) in constant prices so that income can be compared both across countries and over time. 
+Market exchange rates and inflation would otherwise distort both comparisons.
 
-The countries also differ widely in income: in 2000, GDP per capita in the United States was more than 13 times that of China. This gap is why RQ1 plots GDP per capita on a logarithmic scale.
+The countries also differ widely in income: in 2000, GDP per capita in the United States was more than 13 times that of China. This gap is why we plot GDP per capita on a logarithmic scale.
 
-**How the data reached this report**: The script `scripts/pull_data.py` called the API once for each indicator and saved two files per indicator in `data/raw/`: the raw JSON response, exactly as the API sent it, and a tidy CSV with one row per country and year. The API’s metadata shows that the World Bank last updated the database on 11 November 2026, before we pulled it. This report reads only the saved CSV files and never calls the API itself, so it renders the same way on any machine, even when the API changes or is offline.
+**How the data reached this report**: The script `scripts/pull_data.py` called the API once for each indicator and saved two files per indicator in `data/raw/`: the raw JSON response, exactly as the API sent it, and a tidy CSV with one row per country and year. 
+The API's metadata shows that the World Bank last updated the database on 11 November 2026, before we pulled it. This report reads only the saved CSV files and never calls the API itself, so it renders the same way on any machine, even when the API changes or is offline.
 
-**Structure of the data**: Each CSV file holds one indicator, with one row per country and year and five columns: `country_code`, `country`, `indicator`, `year`, and `value`. With 6 countries and 24 years, each indicator should have 144 rows. The pull script drops rows with no value, so a missing measurement would appear as a missing country-year rather than as an empty cell. @tbl-data-summary checks the row counts, duplicates, and gaps for each indicator.
+**Structure of the data**: Each CSV file holds one indicator, with one row per country and year and five columns: `country_code`, `country`, `indicator`, `year`, and `value`. With 6 countries and 24 years, each indicator should have 144 rows. 
+The pull script drops rows with no value, so a missing measurement would appear as a missing country-year rather than as an empty cell. @tbl-data-summary checks the row counts, duplicates, and gaps for each indicator.
 
 ```{python}
 #| label: tbl-data-summary
@@ -104,9 +102,12 @@ data_summary = duckdb.sql("""
 data_summary.set_index("indicator")
 ```
 
-The snapshot is complete. All four indicators have 144 rows, covering every country in every year from 2000 to 2023, for a total of 576 observations. There are no duplicate country-years and no missing values, so no observation had to be dropped or filled in, and every country contributes the same 24 years to each comparison.
+The snapshot is complete. All four indicators have 144 rows, covering every country in every year from 2000 to 2023, for a total of 576 observations. 
+There are no duplicate country-years and no missing values, so no observation had to be dropped or filled in, and every country contributes the same 24 years to each comparison.
 
-@tbl-data-endpoints compares each country at the **start** and **end** of the period. It shows where each country began and how far it moved on every indicator, which is the baseline for our three subquestions. Income grew unevenly: China's GDP per capita rose more than fivefold and South Korea's roughly doubled, while Mexico's grew by only about 7%. This spread is what lets us compare how the other indicators move with different amounts of growth. Because the table compares only two years, the table hides changes in between; the figures in the Results section plot every year.
+@tbl-data-endpoints compares each country at the **start** and **end** of the period. It shows where each country began and how far it moved on every indicator, providing context for our three subquestions. 
+Income grew unevenly: China's GDP per capita rose more than fivefold and South Korea's roughly doubled, while Mexico's grew by only about 7%. 
+This spread allows us to compare how the other indicators move with different amounts of growth. Because the table compares only two years, it does not show changes within the period; the figures in the Results section plot every year.
 
 ```{python}
 #| label: tbl-data-endpoints
@@ -161,7 +162,13 @@ Equal horizontal distances represent equal percentage changes in GDP per capita 
 This descriptive analysis explores the association between GDP per capita and life expectancy. It does not establish a causal relationship.
 
 ## RQ2: Economic growth and fertility 
-For this subquestion, we used DuckDB to join GDP per capita and fertility rate. We joined by country code and year for all six countries from 2000 to 2023. We created a trajectory plot, with countries indicated with different colors and observations joined by year, and every trajectory connected one country's annual observations in chronological order. The circle notation indicates 2000, and a star indicates 2023. We used a log scale for GDP per capita to compare countries with large income differences. Similar horizontal distances indicate similar GDP per capita percentage changes.  Additionally, we calculated each country's GDP per capita percentage changes and absolute fertility changes to compare how much each country changed from 2000 to 2023. This is also a descriptive analysis for describing association and lacks evidence for establishing a causal relationship. 
+For this subquestion, we used DuckDB to join GDP per capita and fertility rate. 
+We joined by country code and year for all six countries from 2000 to 2023. 
+We created a trajectory plot, with countries indicated with different colors and observations joined by year, and every trajectory connected one country's annual observations in chronological order. 
+The circle notation indicates 2000, and a star indicates 2023. We used a log scale for GDP per capita to compare countries with large income differences. 
+Similar horizontal distances indicate similar GDP per capita percentage changes.  
+Additionally, we calculated each country's GDP per capita percentage changes and absolute fertility changes to compare how much each country changed from 2000 to 2023. 
+This is also a descriptive analysis for describing association and lacks evidence for establishing a causal relationship. 
 
 
 
@@ -171,7 +178,7 @@ For this subquestion, we used DuckDB to join GDP per capita and fertility rate. 
 ```{python}
 #| label: fig-q1-path
 #| out-width: "100%"
-#| fig-cap: "GDP per capita (log scale) and life expectancy (2000-2023). Circles mark 2000 and stars mark 2023. Source: World Bank."
+#| fig-cap: "GDP per capita (log scale) and life expectancy (2000-2023). Lines connect annual observations. Circles mark 2000 and stars mark 2023. GDP per capita is in constant 2021 international dollars (PPP). Source: World Bank."
 
 import duckdb
 import matplotlib.pyplot as plt
@@ -192,14 +199,12 @@ q1_data = duckdb.sql("""
 fig, ax = plt.subplots(figsize=(8, 5))
 
 for country, subset in q1_data.groupby("country"):
-    # One line per country, from 2000 to 2023.
     line, = ax.plot(
         subset["gdp_per_capita"], subset["life_expectancy"],
         linewidth=2)
     color = line.get_color()
     start, end = subset.iloc[0], subset.iloc[-1]
 
-    # Circle for 2000, star for 2023
     ax.scatter(
         start["gdp_per_capita"], start["life_expectancy"],
         color=color, marker="o", s=40, zorder=3)
@@ -215,7 +220,7 @@ for country, subset in q1_data.groupby("country"):
 ax.scatter([], [], color="gray", marker="o", label="2000")
 ax.scatter([], [], color="gray", marker="*", s=150, label="2023")
 
-# Use a logarithmic GDP axis, with tick labels showing original dollar values
+# Use a logarithmic GDP axis
 ax.set_xscale("log")
 ax.set_xlim(3500, 100000)
 ax.set_xticks([5000, 10000, 20000, 30000, 50000, 75000])
@@ -231,44 +236,56 @@ ax.grid(alpha=0.3)
 plt.tight_layout()
 plt.show()
 ```
-- @fig-q1-path shows that GDP per capita and life expectancy increased across all six countries between 2000 and 2023, though
-their trajectories differed considerably. China and South Korea showed the most pronounced increases in both indicators.
-China's GDP per capita increased roughly fivefold, while life expectancy rose by nearly six years.
-South Korea approximately doubled its GDP per capita and gained more than seven years in life expectancy.
-The United States maintained the highest GDP per capita throughout the period, whereas Mexico experienced modest net income growth.
-- However, higher income does not necessarily correspond to longer life expectancy. Japan had the highest life expectancy throughout
-the period, and South Korea nearly caught up by 2023, even though both had lower GDP per capita than the United States and Canada.
-The United States had the highest GDP per capita, yet its life expectancy in 2023 was lower than that of Japan, South Korea, and Canada.
-Also, both the U.S. and Mexico showed sharp declines in life expectancy around 2020-2021, which can be due to the COVID-19 pandemic. 
+
+```{python}
+#| label: tbl-rq1-changes
+#| tbl-cap: "Changes in GDP per capita (%) and life expectancy (years), 2000–2023."
+
+rq1_changes = duckdb.sql("""
+    SELECT s.country,
+           ROUND(100 * (e.gdp_per_capita / s.gdp_per_capita - 1), 1)
+               AS gdp_change_pct,
+           ROUND(e.life_expectancy - s.life_expectancy, 2)
+               AS life_expectancy_change
+    FROM q1_data AS s
+    JOIN q1_data AS e ON s.country_code = e.country_code
+    WHERE s.year = 2000 AND e.year = 2023
+    ORDER BY s.country
+""").df()
+
+rq1_changes
+```
+- As @fig-q1-path and @tbl-rq1-changes show, GDP per capita and life expectancy rose in all six countries between 2000 and 2023, though each country followed a different path.
+China and South Korea recorded the largest gains in both measures.
+China's GDP per capita grew more than fivefold, and its life expectancy rose by nearly six years.
+South Korea's GDP per capita approximately doubled, while its life expectancy increased by more than seven years.
+The United States had the highest GDP per capita throughout the period, whereas Mexico experienced modest net income growth.
+- Based on the plot, however, higher income does not necessarily correspond to longer life expectancy.
+Japan maintained the highest life expectancy throughout the period, and South Korea almost caught up Japan by 2023, even though both countries had lower GDP per capita than the United States and Canada.
+Despite having the highest GDP per capita, the United States had a lower life expectancy in 2023 than Japan, South Korea, and Canada.
+Moreover, the annual trajectories show sharp life expectancy declines in the United States and Mexico around 2020–2021, likely reflecting the impact of the COVID-19 pandemic.
+
 
 ## RQ2: Economic growth and fertility 
-```{python}
-import pandas as pd
-fertility = pd.read_csv("data/raw/fertility_rate.csv")
-```
-```{python}
-import pandas as pd
-gdp = pd.read_csv("data/raw/gdp_per_capita.csv")
-```
 
-```{python}
-import duckdb
-
-rq2_data = duckdb.sql("""
-    SELECT g.country_code, g.country, g.year, g.value AS gdp_per_capita, f.value AS fertility_rate
-    FROM gdp AS g
-    JOIN fertility AS f ON g.country_code = f.country_code AND g.year = f.year
-    ORDER BY g.country, g.year
-    """).df()
-```
 
 ```{python}
 #| label: fig-rq2-path
 #| out-width: "100%"
 #| fig-cap: "GDP per capita (log scale) and fertility (2000-2023). Lines connect annual observations. Circles mark 2000 and stars mark 2023. GDP per capita is in constant 2021 international dollars (PPP). Source: World Bank."
 
+import duckdb
 import matplotlib.pyplot as plt
 from matplotlib.ticker import StrMethodFormatter
+
+rq2_data = duckdb.sql("""
+    SELECT g.country_code, g.country, g.year,
+           g.value AS gdp_per_capita, f.value AS fertility_rate
+    FROM 'data/raw/gdp_per_capita.csv' AS g
+    JOIN 'data/raw/fertility_rate.csv' AS f
+      ON g.country_code = f.country_code AND g.year = f.year
+    ORDER BY g.country, g.year
+    """).df()
 
 fig, ax = plt.subplots(figsize=(8,5))
 
@@ -278,8 +295,8 @@ for country,group in rq2_data.groupby("country"):
     start, end = group.iloc[0], group.iloc[-1]
     ax.scatter(start["gdp_per_capita"], start["fertility_rate"], color = color, marker = "o", s=40, zorder = 3)
     ax.scatter(end["gdp_per_capita"], end["fertility_rate"], color = color, marker = "*", s=150, zorder = 3)
-ax.set_xscale("log")
 
+ax.set_xscale("log")
 ax.set_xticks([5000,10000,20000,30000,50000,75000])
 ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
 ax.minorticks_off()
@@ -292,33 +309,32 @@ plt.show()
 ```
 
 ```{python}
-rq2_endpoints = duckdb.sql("""
-    SELECT country, year, gdp_per_capita, fertility_rate
-    FROM rq2_data
-    WHERE year IN (2000,2023) 
-    ORDER BY country, year
-    """).df()
-rq2_endpoints
-```
-
-```{python}
 #| label: tbl-rq2-changes
-#| tbl-cap: "Changes in GDP per capita (percentage change) and fertility (births per woman) from 2000 to 2023."
+#| tbl-cap: "Changes in GDP per capita (%) and fertility (births per woman), 2000–2023."
 
 rq2_changes = duckdb.sql("""
-    SELECT s.country, 
-    ROUND(100*(e.gdp_per_capita / s.gdp_per_capita - 1), 1) AS gdp_change_pct,
-    ROUND(e.fertility_rate - s.fertility_rate, 3) AS fertility_change
-    FROM rq2_endpoints AS s
-    JOIN rq2_endpoints AS e ON s.country = e.country
-    WHERE s.year = 2000 AND e.year = 2023 
+    SELECT s.country,
+           ROUND(100 * (e.gdp_per_capita / s.gdp_per_capita - 1), 1)
+               AS gdp_change_pct,
+           ROUND(e.fertility_rate - s.fertility_rate, 3)
+               AS fertility_change
+    FROM rq2_data AS s
+    JOIN rq2_data AS e ON s.country_code = e.country_code
+    WHERE s.year = 2000 AND e.year = 2023
     ORDER BY s.country
-    """).df()
+""").df()
+
 rq2_changes
 ```
-@fig-rq2-path shows that all 6 countries have higher GDP per capita in 2023 than in  2000, and all countries have lower fertility in 2023 than in 2000. However, the decreases were not continuous. Some countries had fertility rates increasing in the period between 2000 and 2023, although their rates were lower in 2023 than in 2000 at the end. 
 
-In addition, larger increases in GDP per capita were not always associated with larger decreases in fertility. @tbl-rq2-changes indicates that China's GDP per capita increased the most, by around 458%, and fertility rate decreased by 0.629 births per woman. In comparison, Mexico's GDP per capita increased by 6.8%, but had the biggest absolute fertility decline, which was 0.804 births per woman. Also, South Korea's GDP per capita increased by 104.6%, and fertility rate decreased by 0.759 births per woman. Thus, the six countries all show that GDP per capita increased and fertility decreased, but the countries with larger GDP per capita increases might not be the countries with larger fertility decreases.  
+@fig-rq2-path shows that all 6 countries have higher GDP per capita in 2023 than in  2000, and all countries have lower fertility in 2023 than in 2000. 
+However, the decreases were not continuous. Some countries had fertility rates increasing in the period between 2000 and 2023, although their rates were lower in 2023 than in 2000 at the end. 
+
+In addition, larger increases in GDP per capita were not always associated with larger decreases in fertility. 
+@tbl-rq2-changes indicates that China's GDP per capita increased the most, by around 458%, and fertility rate decreased by 0.629 births per woman. 
+In comparison, Mexico's GDP per capita increased by 6.8%, but had the biggest absolute fertility decline, which was 0.804 births per woman. 
+Also, South Korea's GDP per capita increased by 104.6%, and fertility rate decreased by 0.759 births per woman. 
+Thus, the six countries all show that GDP per capita increased and fertility decreased, but the countries with larger GDP per capita increases might not be the countries with larger fertility decreases.  
 
 
 # Limitations
@@ -336,13 +352,11 @@ Useful things to write about:
 - Female labor force participation is a modeled estimate. The International Labour Organization (ILO) produces it by combining national labor force surveys with statistical models, which fill in years with no survey. Year-to-year changes in this series are therefore smoother, and less certain, than the figures suggest.
 - All data were retrieved from the World Development Indicators (WDI) update of 11 November 2026. Later updates may revise the most recent values, particularly for 2022 and 2023, so readers should treat those years as provisional. 
 
-## RQ1 Limitations
-The analysis covers only six selected countries, chosen by us rather than at random, so the findings may not generalize to other countries. 
-GDP per capita and life expectancy are national averages, which can hide regional differences and inequality within each country. 
-Finally, this descriptive comparison cannot establish causation, and it cannot separate the influence of income from that of other factors, such as access to healthcare and education.
-
-## RQ2 Limitations
-Similar to RQ1, the analysis only covered 6 selected countries, so the results may not be able to be generalized to other countries. Additionally, GDP per capita and fertility rate are both national level indicators, so the differences in subpopulation within each country may not be shown. Finally, the analysis is descriptive and other potential confounders which may affect fertility are not controlled, so the result cannot establish causation.
+## Limitations of RQ1 and RQ2
+Both research questions share three limitations.
+First, the analysis covers only six selected countries, chosen by us rather than at random, so the findings may not generalize to other countries.
+Second, GDP per capita, life expectancy, and fertility rate are national averages, so they can hide regional and demographic variation within each country.
+Lastly, as mentioned earlier, the analysis cannot establish causation or separate the influence of income from other factors, such as access to healthcare and education for life expectancy (RQ1) and education and family policies for fertility (RQ2).
 
 # Conclusion
 
@@ -350,24 +364,19 @@ Similar to RQ1, the analysis only covered 6 selected countries, so the results m
 what you would need in order to go further. -->
 
 ## RQ1
-In general, growth in GDP per capita coincided with increases in life expectancy across the six countries from 2000 to 2023, with notable exceptions.
-The United States, for instance, had the highest income but a lower life expectancy than Japan, South Korea, and Canada. 
-These descriptive findings suggest an association rather than a causal relationship.
-To estimate the causal effect of GDP per capita on life expectancy, we would need further data on factors such as healthcare spending, insurance coverage, education, and income inequality. 
-We would also need a research design that addresses confounding and reverse causality, because adding these variables alone would not establish causation.
+Between 2000 and 2023, all six countries recorded net increases in GDP per capita and life expectancy, with China and South Korea showing particularly large gains in both measures.
+Life expectancy gains were smaller among countries that started with the highest incomes. In addition, the United States had a lower life expectancy than Japan, South Korea, and Canada in 2023 despite reaching the highest GDP per capita.
+Therefore, these patterns suggest that income alone cannot fully explain differences in longevity. Healthcare access and other social factors are possible explanations that this analysis does not directly test.
+To investigate them, we need a larger sample of countries and data on healthcare spending, insurance coverage, and income inequality, etc.
+We also need to design a research method that addresses confounding and reverse causality. 
 
 ## RQ2
-In general, all six countries' GDP per capita increased and fertility rates decreased from 2000 to 2023, while larger increases in GDP per capita might not necessarily correspond to larger decreases in fertility rates. The results describe associations, so they cannot establish causation between GDP per capita increases and fertility rate decreases. 
-
+In general, all six countries' GDP per capita increased and fertility rates decreased from 2000 to 2023, while larger increases in GDP per capita might not necessarily correspond to larger decreases in fertility rates. 
+The results describe associations, so they cannot establish causation between GDP per capita increases and fertility rate decreases. 
 In order to go further, we will have to acquire and analyze data on potential confounders, such as education and family policies. We also have to adopt a research  design that can handle confounding and reverse causality. 
 
 # Use of AI
 
-<!--State how your group used AI tools. Name each tool. Say which parts of
-the work it touched, for example drafting code, debugging an error, or
-editing prose. 
-
-Every group member must be able to explain any part of this submission. -->
 
 - ChatGPT and Claude were used to help modify the main() function in the pull script to download four indicators and save eight files.
 - For Data section, Claude was used to review the writing. It also suggested to add the start-and-end table and explained to us how it could be relevant, so we ended up including it. 
@@ -378,9 +387,7 @@ For the remaining code, ChatGPT helped correct typos and indentation errors.
 
 # Contribution statement
 
-Say who did what. One or two sentences per person is enough.
-
-- Eika Zhou: pulled script and collected all four datasets; implemented SQL and created the visualization for RQ1; drafted the research question, methods, results, limitations, and conclusion for RQ1 in the report. Set up and tested the container. 
+- Eika Zhou: Pulled script; Set up the initial container; Wrote research question; Completed all RQ1, including methods, results, limitations, and conclusion.
 - Erica Cao: wrote and edited the Data section, its summary tables, and corresponding limitations; edited the wording of the research question and its description, and the RQ1 limitations and conclusion. 
 - Bonnie Tan: Tested container locally. Designed RQ2 analysis. Completed all RQ2 parts, including methods, results, limitations, and conclusion. 
 - Third group member: set up the container, edited the final report.
