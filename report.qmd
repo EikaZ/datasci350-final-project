@@ -356,6 +356,11 @@ These descriptive findings suggest an association rather than a causal relations
 To estimate the causal effect of GDP per capita on life expectancy, we would need further data on factors such as healthcare spending, insurance coverage, education, and income inequality. 
 We would also need a research design that addresses confounding and reverse causality, because adding these variables alone would not establish causation.
 
+## RQ2
+In general, all six countries' GDP per capita increased and fertility rates decreased from 2000 to 2023, while larger increases in GDP per capita might not necessarily correspond to larger decreases in fertility rates. The results describe associations, so they cannot establish causation between GDP per capita increases and fertility rate decreases. 
+
+In order to go further, we will have to acquire and analyze data on potential confounders, such as education and family policies. We also have to adopt a research design that can handle confounding and reverse causality. 
+
 # Use of AI
 
 <!--State how your group used AI tools. Name each tool. Say which parts of
