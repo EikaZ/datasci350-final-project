@@ -458,6 +458,13 @@ First, the analysis covers only six selected countries, chosen by us rather than
 Second, GDP per capita, life expectancy, and fertility rate are national averages, so they can hide regional and demographic variation within each country.
 Lastly, as mentioned earlier, the analysis cannot establish causation or separate the influence of income from other factors, such as access to healthcare and education for life expectancy (RQ1) and education and family policies for fertility (RQ2).
 
+## Limitations of RQ3
+The three limitations above also apply to RQ3.
+In addition, female LFPR covers all women aged 15 and over, so it moves with the age structure of the population, not only with women's decisions about work.
+Ageing adds older women, who are less likely to work, and longer schooling keeps more young women out of the labor force.
+China's decline may partly reflect these changes rather than women leaving jobs.
+The modeled nature of the series is also visible: China's rate falls by almost exactly 0.4 points every year from 2001 to 2010, which suggests these values come from the ILO model rather than from annual surveys.
+
 # Conclusion
 
 <!-- Answer the question you asked at the top. Say what you found, and say
