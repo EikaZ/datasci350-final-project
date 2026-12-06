@@ -170,6 +170,13 @@ Similar horizontal distances indicate similar GDP per capita percentage changes.
 Additionally, we calculated each country's GDP per capita percentage changes and absolute fertility changes to compare how much each country changed from 2000 to 2023. 
 This is also a descriptive analysis for describing association and lacks evidence for establishing a causal relationship. 
 
+## RQ3: Economic growth and women's labor force participation
+For this subquestion, we used DuckDB to join GDP per capita and female labor force participation (LFPR) by country code and year, for all six countries from 2000 to 2023.
+As in RQ1 and RQ2, we drew a trajectory plot with GDP per capita on a log scale.
+We then calculated each country's percentage change in GDP per capita and its change in female LFPR from 2000 to 2023.
+We report the LFPR change in percentage points, because the rate is already a percentage, and we sort the table by GDP growth so that readers can see whether faster growth goes with larger changes.
+This analysis is descriptive and does not establish causation.
+
 
 
 # Results
