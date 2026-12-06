@@ -237,6 +237,36 @@ the period, and South Korea nearly caught up by 2023, even though both had lower
 The United States had the highest GDP per capita, yet its life expectancy in 2023 was lower than that of Japan, South Korea, and Canada.
 Also, both the U.S. and Mexico showed sharp declines in life expectancy around 2020-2021, which can be due to the COVID-19 pandemic. 
 
+## RQ2: Economic growth and fertility 
+```{python}
+import pandas as pd
+fertility = pd.read_csv("data/raw/fertility_rate.csv")
+fertility.head()
+```
+```{python}
+import pandas as pd
+gdp = pd.read_csv("data/raw/gdp_per_capita.csv")
+gdp.head()
+```
+
+```{python}
+import duckdb
+
+rq2_data = duckdb.sql("""
+    SELECT g.country_code, g.country, g.year, g.value AS gdp_per_capita, f.value AS fertility_rate
+    FROM gdp AS g
+    JOIN fertility AS f ON g.country_code = f.country_code AND g.year = f.year
+    ORDER BY g.country, g.year
+    """).df()
+rq2_data.head()
+
+```
+
+```{python}
+rq2_data.shape
+```
+
+
 
 # Limitations
 
