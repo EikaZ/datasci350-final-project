@@ -336,6 +336,71 @@ In comparison, Mexico's GDP per capita increased by 6.8%, but had the biggest ab
 Also, South Korea's GDP per capita increased by 104.6%, and fertility rate decreased by 0.759 births per woman. 
 Thus, the six countries all show that GDP per capita increased and fertility decreased, but the countries with larger GDP per capita increases might not be the countries with larger fertility decreases.  
 
+## RQ3: Economic growth and women's labor force participation
+
+```{python}
+#| label: fig-rq3-path
+#| out-width: "100%"
+#| fig-cap: "GDP per capita (log scale) and female labor force participation (2000–2023). Lines connect annual observations. Circles mark 2000 and stars mark 2023. GDP per capita is in constant 2021 international dollars (PPP). Female labor force participation is the share of women aged 15 and over who are working or looking for work (modeled ILO estimate). Source: World Bank."
+
+# Join GDP per capita and female labor force participation by country and year
+rq3_data = duckdb.sql("""
+    SELECT g.country_code, g.country, g.year,
+           g.value AS gdp_per_capita,
+           f.value AS female_lfpr
+    FROM 'data/raw/gdp_per_capita.csv' AS g
+    JOIN 'data/raw/female_lfpr.csv' AS f
+      ON g.country_code = f.country_code AND g.year = f.year
+    ORDER BY g.country, g.year
+""").df()
+
+fig, ax = plt.subplots(figsize=(8, 5))
+
+for country, subset in rq3_data.groupby("country"):
+    line, = ax.plot(
+        subset["gdp_per_capita"], subset["female_lfpr"],
+        linewidth=2)
+    color = line.get_color()
+    start, end = subset.iloc[0], subset.iloc[-1]
+
+    ax.scatter(
+        start["gdp_per_capita"], start["female_lfpr"],
+        color=color, marker="o", s=40, zorder=3)
+    ax.scatter(
+        end["gdp_per_capita"], end["female_lfpr"],
+        color=color, marker="*", s=150, zorder=3)
+
+    # Korea's label would sit on the US line, so put it above-left of its star
+    if country == "Korea, Rep.":
+        offset, align = (-8, 10), "right"
+    else:
+        offset, align = (8, 0), "left"
+    ax.annotate(
+        country, (end["gdp_per_capita"], end["female_lfpr"]),
+        xytext=offset, textcoords="offset points",
+        color=color, fontsize=9, ha=align, va="center")
+
+# Grey markers that only exist to explain the circles and stars
+ax.scatter([], [], color="gray", marker="o", label="2000")
+ax.scatter([], [], color="gray", marker="*", s=150, label="2023")
+
+# Use a logarithmic GDP axis, as in RQ1 and RQ2
+ax.set_xscale("log")
+ax.set_xlim(3500, 100000)
+ax.set_xticks([5000, 10000, 20000, 30000, 50000, 75000])
+ax.xaxis.set_major_formatter(StrMethodFormatter("${x:,.0f}"))
+ax.minorticks_off()
+
+ax.set_xlabel("GDP per capita, PPP (constant 2021 international $), log scale")
+ax.set_ylabel("Female labor force participation (% of women 15+)")
+ax.set_title("GDP per capita and female labor force participation, 2000–2023")
+ax.legend(loc="lower right")
+ax.grid(alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+
 
 # Limitations
 
