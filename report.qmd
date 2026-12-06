@@ -241,12 +241,10 @@ Also, both the U.S. and Mexico showed sharp declines in life expectancy around 2
 ```{python}
 import pandas as pd
 fertility = pd.read_csv("data/raw/fertility_rate.csv")
-fertility.head()
 ```
 ```{python}
 import pandas as pd
 gdp = pd.read_csv("data/raw/gdp_per_capita.csv")
-gdp.head()
 ```
 
 ```{python}
@@ -258,15 +256,10 @@ rq2_data = duckdb.sql("""
     JOIN fertility AS f ON g.country_code = f.country_code AND g.year = f.year
     ORDER BY g.country, g.year
     """).df()
-rq2_data.head()
 ```
 
 ```{python}
-rq2_data.shape
-```
-
-```{python}
-#| label: fig-q2-path
+#| label: fig-rq2-path
 #| out-width: "100%"
 #| fig-cap: "GDP per capita (log scale) and fertility (2000-2023). Lines connect annual observations. Circles mark 2000 and stars mark 2023. GDP per capita is in constant 2021 international dollars (PPP). Source: World Bank."
 
@@ -294,7 +287,35 @@ plt.tight_layout()
 plt.show()
 ```
 
-GDP per capital is measured in constant 2021 international dollars (PPP).
+```{python}
+rq2_endpoints = duckdb.sql("""
+    SELECT country, year, gdp_per_capita, fertility_rate
+    FROM rq2_data
+    WHERE year IN (2000,2023) 
+    ORDER BY country, year
+    """).df()
+rq2_endpoints
+```
+
+```{python}
+#| label: tbl-rq2-changes
+#| tbl-cap: "Changes in GDP per capita (percentage change) and fertility (births per woman) from 2000 to 2023."
+
+rq2_changes = duckdb.sql("""
+    SELECT s.country, 
+    ROUND(100*(e.gdp_per_capita / s.gdp_per_capita - 1), 1) AS gdp_change_pct,
+    ROUND(e.fertility_rate - s.fertility_rate, 3) AS fertility_change
+    FROM rq2_endpoints AS s
+    JOIN rq2_endpoints AS e ON s.country = e.country
+    WHERE s.year = 2000 AND e.year = 2023 
+    ORDER BY s.country
+    """).df()
+rq2_changes
+```
+@fig-rq2-path shows that all 6 countries have higher GDP per capita in 2023 than in  2000, and all countries have lower fertility in 2023 than in 2000. However, the decreases were not continuous. Some countries had fertility rates increasing in the period between 2000 and 2023, although their rates were lower in 2023 than in 2000 at the end. 
+
+In addition, larger increases in GDP per capita were not always associated with larger decreases in fertility. @tbl-rq2-changes indicates that China's GDP per capita increased the most, by around 458%, and fertility rate decreased by 0.629 births per woman. In comparison, Mexico's GDP per capita increased by 6.8%, but had the biggest absolute fertility decline, which was 0.804 births per woman. Also, South Korea's GDP per capita increased by 104.6%, and fertility rate decreased by 0.759 births per woman. Thus, the six countries all show that GDP per capita increased and fertility decreased, but the countries with larger GDP per capita increases might not be the countries with larger fertility decreases.  
+
 
 # Limitations
 
