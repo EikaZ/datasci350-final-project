@@ -19,18 +19,6 @@ execute:
   warning: false
 ---
 
-<!--
-How to use this file.
-
-Replace every section below with your own work. Keep the section
-headings, because they match the grading rubric.
-
-"echo: true" in the header above shows your code in the rendered
-report. The rubric asks for visible code, so leave that setting alone.
-
-Aim for 1,500 to 2,500 words, not counting code.
--->
-
 # Research question
 
 How is economic development related to population health, fertility, and women's participation in the workforce 
@@ -50,7 +38,7 @@ We examine whether these indicators move together with economic growth, and how 
 Since the analysis is descriptive, we describe associations and do not claim that economic growth causes these changes. 
 The six countries span a wide range of income levels and demographic histories, and the 24-year window is long enough to capture substantial social change.
 
-**Main findings**: one sentence on what you found. A reader who stops here should still know what the report says.
+**Main findings**: All six countries grew richer between 2000 and 2023, and in every one of them life expectancy rose and fertility fell, but the size of income growth did not predict the size of these changes. Female labor force participation showed no common direction: it rose in four countries but fell in China, the fastest-growing economy, and in the United States.
 
 
 # Data
@@ -144,14 +132,6 @@ Limitations of the data are discussed in the [Limitations](#limitations) section
 
 # Methods
 
-<!--Explain what you did with the data, in plain language, before the code
-shows how you did it.
-
-The rubric does not reward complicated statistics. A careful set of
-descriptive statistics, correctly interpreted, scores better than an
-advanced method used incorrectly. Choose the method that fits your
-question. -->
-
 ## RQ1: Economic growth and health
 For this subquestion, we joined GDP per capita and life expectancy observations by country code and year for six countries from 2000 to 2023. 
 We then created a scatterplot with GDP per capita on the x-axis and life expectancy on the y-axis. 
@@ -169,6 +149,13 @@ The circle notation indicates 2000, and a star indicates 2023. We used a log sca
 Similar horizontal distances indicate similar GDP per capita percentage changes.  
 Additionally, we calculated each country's GDP per capita percentage changes and absolute fertility changes to compare how much each country changed from 2000 to 2023. 
 This is also a descriptive analysis for describing association and lacks evidence for establishing a causal relationship. 
+
+## RQ3: Economic growth and women's labor force participation
+For this subquestion, we used DuckDB to join GDP per capita and female labor force participation (LFPR) by country code and year, for all six countries from 2000 to 2023.
+As in RQ1 and RQ2, we drew a trajectory plot with GDP per capita on a log scale.
+We then calculated each country's percentage change in GDP per capita and its change in female LFPR from 2000 to 2023.
+We report the LFPR change in percentage points, because the rate is already a percentage, and we sort the table by GDP growth so that readers can see whether faster growth goes with larger changes.
+This analysis is descriptive and does not establish causation.
 
 
 
@@ -336,17 +323,101 @@ In comparison, Mexico's GDP per capita increased by 6.8%, but had the biggest ab
 Also, South Korea's GDP per capita increased by 104.6%, and fertility rate decreased by 0.759 births per woman. 
 Thus, the six countries all show that GDP per capita increased and fertility decreased, but the countries with larger GDP per capita increases might not be the countries with larger fertility decreases.  
 
+## RQ3: Economic growth and women's labor force participation
+
+```{python}
+#| label: fig-rq3-path
+#| out-width: "100%"
+#| fig-cap: "GDP per capita (log scale) and female labor force participation (2000–2023). Lines connect annual observations. Circles mark 2000 and stars mark 2023. GDP per capita is in constant 2021 international dollars (PPP). Female labor force participation is the share of women aged 15 and over who are working or looking for work (modeled ILO estimate). Source: World Bank."
+
+# Join GDP per capita and female labor force participation by country and year
+rq3_data = duckdb.sql("""
+    SELECT g.country_code, g.country, g.year,
+           g.value AS gdp_per_capita,
+           f.value AS female_lfpr
+    FROM 'data/raw/gdp_per_capita.csv' AS g
+    JOIN 'data/raw/female_lfpr.csv' AS f
+      ON g.country_code = f.country_code AND g.year = f.year
+    ORDER BY g.country, g.year
+""").df()
+
+fig, ax = plt.subplots(figsize=(8, 5))
+
+for country, subset in rq3_data.groupby("country"):
+    line, = ax.plot(
+        subset["gdp_per_capita"], subset["female_lfpr"],
+        linewidth=2)
+    color = line.get_color()
+    start, end = subset.iloc[0], subset.iloc[-1]
+
+    ax.scatter(
+        start["gdp_per_capita"], start["female_lfpr"],
+        color=color, marker="o", s=40, zorder=3)
+    ax.scatter(
+        end["gdp_per_capita"], end["female_lfpr"],
+        color=color, marker="*", s=150, zorder=3)
+
+    # Korea's label would sit on the US line, so put it above-left of its star
+    if country == "Korea, Rep.":
+        offset, align = (-8, 10), "right"
+    else:
+        offset, align = (8, 0), "left"
+    ax.annotate(
+        country, (end["gdp_per_capita"], end["female_lfpr"]),
+        xytext=offset, textcoords="offset points",
+        color=color, fontsize=9, ha=align, va="center")
+
+# Grey markers that only exist to explain the circles and stars
+ax.scatter([], [], color="gray", marker="o", label="2000")
+ax.scatter([], [], color="gray", marker="*", s=150, label="2023")
+
+# Use a logarithmic GDP axis, as in RQ1 and RQ2
+ax.set_xscale("log")
+ax.set_xlim(3500, 100000)
+ax.set_xticks([5000, 10000, 20000, 30000, 50000, 75000])
+ax.xaxis.set_major_formatter(StrMethodFormatter("${x:,.0f}"))
+ax.minorticks_off()
+
+ax.set_xlabel("GDP per capita, PPP (constant 2021 international $), log scale")
+ax.set_ylabel("Female labor force participation (% of women 15+)")
+ax.set_title("GDP per capita and female labor force participation, 2000–2023")
+ax.legend(loc="lower right")
+ax.grid(alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+#| label: tbl-rq3-changes
+#| tbl-cap: "Changes in GDP per capita (%) and female labor force participation (percentage points), 2000–2023, sorted by GDP growth."
+
+# Compare each country's 2000 row (s = start) with its 2023 row (e = end)
+rq3_changes = duckdb.sql("""
+    SELECT s.country,
+           ROUND(100 * (e.gdp_per_capita / s.gdp_per_capita - 1), 1)
+               AS gdp_change_pct,
+           ROUND(e.female_lfpr - s.female_lfpr, 1)
+               AS female_lfpr_change_pts
+    FROM rq3_data AS s
+    JOIN rq3_data AS e ON s.country_code = e.country_code
+    WHERE s.year = 2000 AND e.year = 2023
+    ORDER BY gdp_change_pct DESC
+""").df()
+
+rq3_changes
+```
+
+Unlike life expectancy and fertility, female LFPR did not move in the same direction in all six countries (@fig-rq3-path). It rose in four countries and fell in China and the United States.
+
+@tbl-rq3-changes shows that the size of income growth did not predict the direction of change.
+China had by far the largest GDP growth (458%) but the largest fall in female LFPR (−7.7 points), and its line slopes steadily downward as income rose.
+Mexico had the smallest GDP growth (6.8%) but the largest rise (+8.5 points).
+Japan and South Korea, which both started below 50%, gained 5.7 and 6.7 points.
+As a result, the six countries became more alike: the gap between the highest and lowest rate narrowed from 29.0 points in 2000 to 13.8 points in 2023.
+The figure also shows a dip in 2020 in most countries, largest in Mexico (−3.9 points), which likely reflects the COVID-19 pandemic.
 
 # Limitations
-
-<!--Be honest about what your data and your method cannot tell you.
-
-Useful things to write about:
-
-- Country-years with no measurement, and what dropping them does to your
-  comparison.
-- Indicators that measure something narrower than their name suggests.
-- Correlations you cannot read as causal, and why. -->
 
 ## Data Limitations
 - Female labor force participation is a modeled estimate. The International Labour Organization (ILO) produces it by combining national labor force surveys with statistical models, which fill in years with no survey. Year-to-year changes in this series are therefore smoother, and less certain, than the figures suggest.
@@ -358,10 +429,14 @@ First, the analysis covers only six selected countries, chosen by us rather than
 Second, GDP per capita, life expectancy, and fertility rate are national averages, so they can hide regional and demographic variation within each country.
 Lastly, as mentioned earlier, the analysis cannot establish causation or separate the influence of income from other factors, such as access to healthcare and education for life expectancy (RQ1) and education and family policies for fertility (RQ2).
 
-# Conclusion
+## Limitations of RQ3
+The three limitations above also apply to RQ3.
+In addition, female LFPR covers all women aged 15 and over, so it moves with the age structure of the population, not only with women's decisions about work.
+Ageing adds older women, who are less likely to work, and longer schooling keeps more young women out of the labor force.
+China's decline may partly reflect these changes rather than women leaving jobs.
+The modeled nature of the series is also visible: China's rate falls by almost exactly 0.4 points every year from 2001 to 2010, which suggests these values come from the ILO model rather than from annual surveys.
 
-<!-- Answer the question you asked at the top. Say what you found, and say
-what you would need in order to go further. -->
+# Conclusion
 
 ## RQ1
 Between 2000 and 2023, all six countries recorded net increases in GDP per capita and life expectancy, with China and South Korea showing particularly large gains in both measures.
@@ -375,6 +450,12 @@ In general, all six countries' GDP per capita increased and fertility rates decr
 The results describe associations, so they cannot establish causation between GDP per capita increases and fertility rate decreases. 
 In order to go further, we will have to acquire and analyze data on potential confounders, such as education and family policies. We also have to adopt a research  design that can handle confounding and reverse causality. 
 
+## RQ3
+Between 2000 and 2023, economic growth was not tied to one direction of change in women's labor force participation.
+Participation rose in four countries and fell in two; the fastest-growing economy (China) saw the largest decline, the slowest-growing (Mexico) saw the largest rise, and the six countries moved closer together.
+Income growth alone therefore does not explain whether more women join the labor force.
+To go further, we would need participation data for prime-age women (25–54), measures of education, childcare, and family policy, a larger sample of countries, and a design that addresses confounding and reverse causality.
+
 # Use of AI
 
 
@@ -382,12 +463,12 @@ In order to go further, we will have to acquire and analyze data on potential co
 - For Data section, Claude was used to review the writing. It also suggested to add the start-and-end table and explained to us how it could be relevant, so we ended up including it. 
 - For RQ1, ChatGPT drafted the plotting loop (colors, start and end markers, country labels, and legend entries) and the logarithmic GDP axis configuration. 
 For the remaining code, ChatGPT helped correct typos and indentation errors. 
-
 - For RQ2, ChatGPT helped revise my initial SQL query and drafted the SQL queries for selecting endpoint years and calculating changes. It also drafted the plotting loop and logarithmic GDP axis configuration. ChatGPT also helped fix grammar, unnatural English sentences, indentation errors, and typos.
+- For RQ3, Claude helped revise the plotting code (adapted from the RQ1 plot), and the SQL query for the table of changes. For written answer, Claude helped polish the phrases.
 
 # Contribution statement
 
 - Eika Zhou: Pulled script; Set up the initial container; Wrote research question; Completed all RQ1, including methods, results, limitations, and conclusion.
 - Erica Cao: wrote and edited the Data section, its summary tables, and corresponding limitations; edited the wording of the research question and its description, and the RQ1 limitations and conclusion. 
 - Bonnie Tan: Tested container locally. Designed RQ2 analysis. Completed all RQ2 parts, including methods, results, limitations, and conclusion. 
-- Third group member: set up the container, edited the final report.
+- Sylvie Hu: Tested the container from a fresh clone. Completed all RQ3 parts, including the data join, figure, table of changes, methods, results, limitations, and conclusion. Wrote the Main findings summary, removed dead code from the pull script, and wrote the README.
