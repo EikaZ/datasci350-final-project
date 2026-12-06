@@ -341,6 +341,9 @@ The analysis covers only six selected countries, chosen by us rather than at ran
 GDP per capita and life expectancy are national averages, which can hide regional differences and inequality within each country. 
 Finally, this descriptive comparison cannot establish causation, and it cannot separate the influence of income from that of other factors, such as access to healthcare and education.
 
+## RQ2 Limitations
+Similar to RQ1, the analysis only covered 6 selected countries, so the results may not be able to be generalized to other countries. Additionally, GDP per capita and fertility rate are both national level indicators, so the differences in subpopulation within each country may not be shown. Finally, the analysis is descriptive and other potential confounders which may affect fertility are not controlled, so the result cannot establish causation.
+
 # Conclusion
 
 <!-- Answer the question you asked at the top. Say what you found, and say
