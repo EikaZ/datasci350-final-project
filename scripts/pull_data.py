@@ -1,4 +1,4 @@
-"""Download one indicator from the World Bank API and save it to data/raw/.
+"""Download four indicators from the World Bank API and save them to data/raw/.
 
 Run this script once, from the top folder of the repository:
 
@@ -24,10 +24,10 @@ import pandas as pd
 import requests
 
 # ---------------------------------------------------------------------
-# CONFIGURATION: change these four settings for your own project
+# CONFIGURATION: the indicators, countries, and years we use
 # ---------------------------------------------------------------------
 
-# The World Bank indicator code. This one is life expectancy at birth.
+# The World Bank indicators: output file name -> indicator code.
 # Browse the codes at https://data.worldbank.org/indicator
 INDICATORS = {
     "gdp_per_capita": "NY.GDP.PCAP.PP.KD",
@@ -36,15 +36,11 @@ INDICATORS = {
     "female_lfpr": "SL.TLF.CACT.FE.ZS",}
 
 # The countries you want, as ISO three-letter codes, joined by ";".
-# BRA is Brazil, IND is India, NGA is Nigeria, USA is the United States.
+# China, Japan, South Korea, Canada, United States, Mexico.
 COUNTRIES = "CHN;JPN;KOR;CAN;USA;MEX"
 
 # The years to cover, written as "first:last".
 YEARS = "2000:2023"
-
-# A short, readable name for the output files. If you change it, change
-# the file name in report.qmd as well.
-# OUTPUT_NAME = "life_expectancy"
 
 # ---------------------------------------------------------------------
 # The rest of the script rarely needs changing
@@ -153,7 +149,6 @@ def main() -> None:
     # missing, and stays quiet if it already exists.
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     for output_name, indicator in INDICATORS.items():
-        #payload = fetch_indicator(INDICATOR, COUNTRIES, YEARS)
         payload = fetch_indicator(indicator, COUNTRIES, YEARS)
 
     # Build and check the table before saving anything. If something is
@@ -163,14 +158,12 @@ def main() -> None:
 
     # Save the untouched response as well as the table. If you later discover
     # a mistake in the tidying step, you can fix it without calling the API.
-        #json_path = RAW_DIR / f"{OUTPUT_NAME}_raw.json"
         json_path = RAW_DIR / f"{output_name}_raw.json"
         json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         print(f"Saved the raw response to {json_path}")
 
     # index=False keeps pandas from adding its own row-number column,
     # which is not part of the data and would confuse anyone reading the CSV.
-        #csv_path = RAW_DIR / f"{OUTPUT_NAME}.csv"
         csv_path = RAW_DIR / f"{output_name}.csv"
         frame.to_csv(csv_path, index=False)
         print(f"Saved {len(frame)} tidy rows to {csv_path}")
