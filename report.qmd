@@ -482,6 +482,12 @@ In general, all six countries' GDP per capita increased and fertility rates decr
 The results describe associations, so they cannot establish causation between GDP per capita increases and fertility rate decreases. 
 In order to go further, we will have to acquire and analyze data on potential confounders, such as education and family policies. We also have to adopt a research  design that can handle confounding and reverse causality. 
 
+## RQ3
+Between 2000 and 2023, economic growth was not tied to one direction of change in women's labor force participation.
+Participation rose in four countries and fell in two; the fastest-growing economy (China) saw the largest decline, the slowest-growing (Mexico) saw the largest rise, and the six countries moved closer together.
+Income growth alone therefore does not explain whether more women join the labor force.
+To go further, we would need participation data for prime-age women (25–54), measures of education, childcare, and family policy, a larger sample of countries, and a design that addresses confounding and reverse causality.
+
 # Use of AI
 
 
@@ -489,12 +495,12 @@ In order to go further, we will have to acquire and analyze data on potential co
 - For Data section, Claude was used to review the writing. It also suggested to add the start-and-end table and explained to us how it could be relevant, so we ended up including it. 
 - For RQ1, ChatGPT drafted the plotting loop (colors, start and end markers, country labels, and legend entries) and the logarithmic GDP axis configuration. 
 For the remaining code, ChatGPT helped correct typos and indentation errors. 
-
 - For RQ2, ChatGPT helped revise my initial SQL query and drafted the SQL queries for selecting endpoint years and calculating changes. It also drafted the plotting loop and logarithmic GDP axis configuration. ChatGPT also helped fix grammar, unnatural English sentences, indentation errors, and typos.
+- For RQ3, Claude helped revise the plotting code (adapted from the RQ1 plot), and the SQL query for the table of changes. For written answer, Claude helped polish the phrases.
 
 # Contribution statement
 
 - Eika Zhou: Pulled script; Set up the initial container; Wrote research question; Completed all RQ1, including methods, results, limitations, and conclusion.
 - Erica Cao: wrote and edited the Data section, its summary tables, and corresponding limitations; edited the wording of the research question and its description, and the RQ1 limitations and conclusion. 
 - Bonnie Tan: Tested container locally. Designed RQ2 analysis. Completed all RQ2 parts, including methods, results, limitations, and conclusion. 
-- Third group member: set up the container, edited the final report.
+- Sylvie Hu: Tested the container from a fresh clone. Completed all RQ3 parts, including the data join, figure, table of changes, methods, results, limitations, and conclusion.
