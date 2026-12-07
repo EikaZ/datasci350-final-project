@@ -29,7 +29,7 @@ We measure economic development with GDP per capita, population health with life
 We address three subquestions in this project:
 
 1. **Economic growth and health:** How is growth in GDP per capita associated with changes in life expectancy?
-2. **Economic growth and birth rates:** How does growth in GDP per capita relate to changes in the fertility rate?
+2. **Economic growth and fertility:** How does growth in GDP per capita relate to changes in the fertility rate?
 3. **Economic growth and women's labor force participation:** What is the relationship between growth in GDP per capita and shifts in female labor force participation?
 
 **Motivation**: As countries grow richer, people tend to live longer, have fewer children, and more women may join the paid workforce.
@@ -38,7 +38,7 @@ We examine whether these indicators move together with economic growth, and how 
 Since the analysis is descriptive, we describe associations and do not claim that economic growth causes these changes. 
 The six countries span a wide range of income levels and demographic histories, and the 24-year window is long enough to capture substantial social change.
 
-**Main findings**: All six countries grew richer between 2000 and 2023, and in every one of them life expectancy rose and fertility fell, but the size of income growth was not closely related to the size of these changes. Higher income also did not guarantee longer lives: the United States had the highest GDP per capita but a lower life expectancy than Japan, South Korea, and Canada. Female labor force participation showed no common direction. It rose in four countries but fell in China, the fastest-growing economy, and in the United States, and the gap between the six countries narrowed by more than half.
+**Main findings**: All six countries grew richer between 2000 and 2023, while life expectancy rose and fertility fell. However, the size and pattern of these changes differed across countries. Higher income also did not guarantee longer lives: the United States had the highest GDP per capita but a lower life expectancy than Japan, South Korea, and Canada. Female labor force participation showed no common direction. It rose in four countries but fell in China, the fastest-growing economy, and in the United States, and the gap between the six countries narrowed by more than half.
 
 
 # Data
@@ -94,7 +94,7 @@ The snapshot is complete. All four indicators have 144 rows, covering every coun
 There are no duplicate country-years and no missing values, so no observation had to be dropped or filled in, and every country contributes the same 24 years to each comparison.
 
 @tbl-data-endpoints shows each country's value on all four indicators in 2000 and 2023. It gives a baseline for the three subquestions: where each country began and how far it moved by the end of the period. 
-Economic growth grew unevenly: China's GDP per capita rose more than fivefold and South Korea's roughly doubled, while Mexico's grew by only about 7%. 
+Economic growth was uneven: China's GDP per capita rose more than fivefold and South Korea's roughly doubled, while Mexico's grew by only about 7%. 
 This wide range is what lets us ask whether countries with more economic growth also saw larger changes in life expectancy, fertility, and female labor force participation. Because the table compares only two years, it does not show changes within the period; the figures in the [Results](#results) section plot every year.
 
 ```{python}
@@ -132,7 +132,7 @@ Limitations of the data are discussed in the [Limitations](#limitations) section
 
 # Methods
 
-All three subquestions. For each one, we used DuckDB to join GDP per capita with the second indicator by country code and year, for all six countries from 2000 to 2023. We then drew a trajectory plot: each colored line connects one country's annual observations in order, a circle marks 2000, and a star marks 2023. GDP per capita is on a log scale because incomes differ widely across the six countries; equal horizontal distances therefore represent equal percentage changes rather than equal dollar amounts. Finally, we computed each country's percentage change in GDP per capita from 2000 to 2023 alongside the change in the second indicator, and sorted these tables by GDP growth so readers can see whether faster growth goes with larger changes.
+All three subquestions use the same approach. For each one, we used DuckDB to join GDP per capita with the second indicator by country code and year, for all six countries from 2000 to 2023. We then drew a trajectory plot: each colored line connects one country's annual observations in order, a circle marks 2000, and a star marks 2023. GDP per capita is on a log scale because incomes differ widely across the six countries; equal horizontal distances therefore represent equal percentage changes rather than equal dollar amounts. Finally, we computed each country's percentage change in GDP per capita from 2000 to 2023 alongside the change in the second indicator, and sorted these tables by GDP growth so readers can see whether faster growth goes with larger changes.
 
 ## RQ1: Economic growth and health
 We paired GDP per capita with life expectancy at birth, and report the change in life expectancy in years.
@@ -247,9 +247,6 @@ Moreover, the annual trajectories show sharp life expectancy declines in the Uni
 #| out-width: "100%"
 #| fig-cap: "GDP per capita (log scale) and fertility (2000-2023). Lines connect annual observations. Circles mark 2000 and stars mark 2023. GDP per capita is in constant 2021 international dollars (PPP). Source: World Bank."
 
-import duckdb
-import matplotlib.pyplot as plt
-from matplotlib.ticker import StrMethodFormatter
 
 rq2_data = duckdb.sql("""
     SELECT g.country_code, g.country, g.year,
@@ -309,13 +306,13 @@ rq2_changes = duckdb.sql("""
 rq2_changes.style.hide(axis="index").format(precision=2)
 ```
 
-- @fig-rq2-path shows that all 6 countries have higher GDP per capita in 2023 than in  2000, and all countries have lower fertility in 2023 than in 2000. 
-However, the decreases were not continuous. Some countries had fertility rates increasing in the period between 2000 and 2023, although their rates were lower in 2023 than in 2000 at the end. 
+- @fig-rq2-path shows that all six countries have higher GDP per capita in 2023 than in 2000, and all countries have lower fertility in 2023 than in 2000. 
+However, the decreases were not continuous. Fertility increased temporarily in some countries, although all six ended with lower rates in 2023 than in 2000.
 - In addition, larger increases in GDP per capita were not always associated with larger decreases in fertility. 
-@tbl-rq2-changes indicates that China's GDP per capita increased the most, by around 458%, and fertility rate decreased by 0.629 births per woman. 
-In comparison, Mexico's GDP per capita increased by 6.8%, but had the biggest absolute fertility decline, which was 0.804 births per woman. 
-Also, South Korea's GDP per capita increased by 104.6%, and fertility rate decreased by 0.759 births per woman. 
-Thus, the six countries all show that GDP per capita increased and fertility decreased, but the countries with larger GDP per capita increases might not be the countries with larger fertility decreases.  
+@tbl-rq2-changes indicates that China's GDP per capita increased the most, by around 458%, and its fertility rate decreased by 0.63 births per woman. 
+In comparison, Mexico's GDP per capita increased by 6.8%, but its fertility rate fell by 0.80 births per woman, the largest absolute decline among the six countries.
+Also, South Korea's GDP per capita increased by 104.6%, and its fertility rate decreased by 0.76 births per woman. 
+Thus, faster growth did not mean a larger fertility decline.
 
 ## RQ3: Economic growth and women's labor force participation
 
@@ -419,6 +416,7 @@ The figure also shows a dip in 2020 in most countries, largest in Mexico (−3.9
 
 ## Limitations of RQ1, RQ2, and RQ3
 All three research questions share three limitations.
+
 - The analysis covers only six selected countries, chosen by us rather than at random, so the findings may not generalize to other countries.
 - All four indicators are national averages, so they can hide regional and demographic variation within each country.
 - As mentioned earlier, the analysis cannot establish causation or separate the influence of income from other factors, such as access to healthcare for life expectancy (RQ1), education and family policies for fertility (RQ2), and childcare and female education for women's labor force participation (RQ3).
@@ -432,7 +430,7 @@ The series is also modeled: China's rate falls by almost exactly 0.4 points ever
 All six countries recorded net increases in GDP per capita and life expectancy, with China and South Korea showing particularly large gains in both measures. However, income alone cannot fully explain differences in longevity: life expectancy gains were smaller among countries that started with the highest incomes, and the United States had a lower life expectancy than Japan, South Korea, and Canada in 2023 despite reaching the highest GDP per capita. 
 
 ## RQ2
-Across all six countries, fertility fell in every country as GDP per capita rose, but the countries with the most economic growth were not the ones with the largest fertility declines.
+Across all six countries, fertility fell as GDP per capita rose, but the countries with the most economic growth were not the ones with the largest fertility declines.
 
 ## RQ3
 Economic growth was not tied to one direction of change in women's labor force participation. Participation rose in four countries and fell in two; the fastest-growing economy (China) saw the largest decline, the slowest-growing (Mexico) saw the largest rise, and the six countries moved closer together.
@@ -452,7 +450,7 @@ All three results suggest that economic growth alone does not fully explain chan
 
 # Contribution statement
 
-- Eika Zhou: Pulled script; Set up the initial container; Wrote research question; Completed all RQ1, including methods, results, limitations, and conclusion.
-- Erica Cao: Wrote and edited the Data section, its tables, and data limitations; edited the research question; tested the container from a fresh clone; revised the RQ2 figure and standardised the tables of changes; merged the Methods, Limitations, and Conclusion sections.
-- Bonnie Tan: Tested container locally. Designed RQ2 analysis. Completed all RQ2 parts, including methods, results, limitations, and conclusion. 
-- Sylvie Hu: Tested the container from a fresh clone. Completed all RQ3 parts, including the data join, figure, table of changes, methods, results, limitations, and conclusion. Wrote the Main findings summary, removed dead code from the pull script, and wrote the README.
+- Eika Zhou: Pulled data using the script; set up the initial container; wrote research question; completed all RQ1, including methods, results, limitations, and conclusion; updated requirements.txt.
+- Erica Cao: Wrote and edited the Data section, its tables, and data limitations; edited the research question; tested the container from a fresh clone; revised the RQ2 figure and standardized the tables of changes; merged the Methods, Limitations, and Conclusion sections.
+- Bonnie Tan: Tested container locally; designed RQ2 analysis; completed all RQ2 parts, including methods, results, limitations, and conclusion. 
+- Sylvie Hu: Tested the container from a fresh clone; completed all RQ3 parts including the data join, figure, table of changes, methods, results, limitations, and conclusion; wrote the Main findings summary, removed dead code from the pull script, and wrote the README.
