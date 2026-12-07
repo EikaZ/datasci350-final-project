@@ -10,6 +10,12 @@ How is economic development related to population health, fertility, and women's
 
 Four indicators from the World Bank World Development Indicators, pulled once through the World Bank Indicators API (v2) and saved in `data/raw/`: GDP per capita (PPP), life expectancy at birth, total fertility rate, and female labor force participation. The report reads only these saved files and never calls the API.
 
+## Dependencies and Dockerfile
+
+All Python packages are pinned to exact versions in `requirements.txt` to keep the environment consistent. We added `Jinja2==3.1.6` because pandas requires it to format the report's tables using `.style`.
+
+The Dockerfile provided in the starter repository was used without any changes.
+
 ## Reproduce the report
 
 You need Docker. From the top folder of the repository, run:
@@ -37,6 +43,8 @@ We had different committing habits: some of us committed after adding or editing
 
 ## Word Count
 
-Our total word count is: 
+Our total word count is: 2,340
 
-Word count excluding contribution statement and AI acknowledgement is: 
+Word count excluding contribution statement and AI acknowledgement is: 1,969
+
+Both counts exclude code, tables, captions, and headings.
