@@ -30,3 +30,7 @@ The rendered report appears at `output/report.html`.
 | `scripts/pull_data.py` | Pulls the four indicators from the API (already run; no need to run it again) |
 | `Dockerfile` | Builds the container that renders the report |
 | `requirements.txt` | Python packages, pinned to exact versions |
+
+## A note on commit history
+
+The number of commits per person does not reflect how much each person contributed. Some of us committed after adding or editing each chunk, while others wrote their part locally and committed it all at once. We divided the work so that each member wrote a comparable share of the report; see the Contribution statement at the end of `report.qmd` for who did what.
