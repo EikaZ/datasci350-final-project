@@ -229,18 +229,18 @@ plt.show()
 #| tbl-cap: "Changes in GDP per capita (%) and life expectancy (years), 2000–2023."
 
 rq1_changes = duckdb.sql("""
-    SELECT s.country,
+    SELECT s.country AS "Country",
            ROUND(100 * (e.gdp_per_capita / s.gdp_per_capita - 1), 1)
-               AS gdp_change_pct,
+               AS "GDP change (%)",
            ROUND(e.life_expectancy - s.life_expectancy, 2)
-               AS life_expectancy_change
+               AS "Life expectancy change (years)"
     FROM q1_data AS s
     JOIN q1_data AS e ON s.country_code = e.country_code
     WHERE s.year = 2000 AND e.year = 2023
-    ORDER BY s.country
+    ORDER BY "GDP change (%)" DESC
 """).df()
 
-rq1_changes
+rq1_changes.style.hide(axis="index").format(precision=2)
 ```
 - As @fig-q1-path and @tbl-rq1-changes show, GDP per capita and life expectancy rose in all six countries between 2000 and 2023, though each country followed a different path.
 China and South Korea recorded the largest gains in both measures.
@@ -248,7 +248,7 @@ China's GDP per capita grew more than fivefold, and its life expectancy rose by 
 South Korea's GDP per capita approximately doubled, while its life expectancy increased by more than seven years.
 The United States had the highest GDP per capita throughout the period, whereas Mexico experienced modest net income growth.
 - Based on the plot, however, higher income does not necessarily correspond to longer life expectancy.
-Japan maintained the highest life expectancy throughout the period, and South Korea almost caught up Japan by 2023, even though both countries had lower GDP per capita than the United States and Canada.
+Japan maintained the highest life expectancy throughout the period, and South Korea almost caught up with Japan by 2023, even though both countries had lower GDP per capita than the United States and Canada.
 Despite having the highest GDP per capita, the United States had a lower life expectancy in 2023 than Japan, South Korea, and Canada.
 Moreover, the annual trajectories show sharp life expectancy declines in the United States and Mexico around 2020–2021, likely reflecting the impact of the COVID-19 pandemic.
 
@@ -274,23 +274,32 @@ rq2_data = duckdb.sql("""
     ORDER BY g.country, g.year
     """).df()
 
-fig, ax = plt.subplots(figsize=(8,5))
+fig, ax = plt.subplots(figsize=(8, 5))
 
-for country,group in rq2_data.groupby("country"):
-    line, = ax.plot(group["gdp_per_capita"], group["fertility_rate"],label=country)
+for country, subset in rq2_data.groupby("country"):
+    line, = ax.plot(subset["gdp_per_capita"], subset["fertility_rate"], linewidth=2)
     color = line.get_color()
-    start, end = group.iloc[0], group.iloc[-1]
-    ax.scatter(start["gdp_per_capita"], start["fertility_rate"], color = color, marker = "o", s=40, zorder = 3)
-    ax.scatter(end["gdp_per_capita"], end["fertility_rate"], color = color, marker = "*", s=150, zorder = 3)
+    start, end = subset.iloc[0], subset.iloc[-1]
+    ax.scatter(start["gdp_per_capita"], start["fertility_rate"], color=color, marker="o", s=40, zorder=3)
+    ax.scatter(end["gdp_per_capita"], end["fertility_rate"], color=color, marker="*", s=150, zorder=3)
+    ax.annotate(country, (end["gdp_per_capita"], end["fertility_rate"]),
+                xytext=(8, 0), textcoords="offset points", color=color, fontsize=9, va="center")
+
+ax.scatter([], [], color="gray", marker="o", label="2000")
+ax.scatter([], [], color="gray", marker="*", s=150, label="2023")
 
 ax.set_xscale("log")
-ax.set_xticks([5000,10000,20000,30000,50000,75000])
-ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+ax.set_xlim(3500, 100000)
+ax.set_xticks([5000, 10000, 20000, 30000, 50000, 75000])
+ax.xaxis.set_major_formatter(StrMethodFormatter("${x:,.0f}"))
 ax.minorticks_off()
 
-ax.set_xlabel("GDP per capita (log scale)")
+ax.set_xlabel("GDP per capita, PPP (constant 2021 international $), log scale")
 ax.set_ylabel("Fertility rate (births per woman)")
-ax.legend()
+ax.set_title("GDP per capita and fertility rate, 2000–2023")
+ax.legend(loc="upper right")
+ax.grid(alpha=0.3)
+
 plt.tight_layout()
 plt.show()
 ```
@@ -300,24 +309,23 @@ plt.show()
 #| tbl-cap: "Changes in GDP per capita (%) and fertility (births per woman), 2000–2023."
 
 rq2_changes = duckdb.sql("""
-    SELECT s.country,
+    SELECT s.country AS "Country",
            ROUND(100 * (e.gdp_per_capita / s.gdp_per_capita - 1), 1)
-               AS gdp_change_pct,
-           ROUND(e.fertility_rate - s.fertility_rate, 3)
-               AS fertility_change
+               AS "GDP change (%)",
+           ROUND(e.fertility_rate - s.fertility_rate, 2)
+               AS "Fertility change (births per woman)"
     FROM rq2_data AS s
     JOIN rq2_data AS e ON s.country_code = e.country_code
     WHERE s.year = 2000 AND e.year = 2023
-    ORDER BY s.country
+    ORDER BY "GDP change (%)" DESC
 """).df()
 
-rq2_changes
+rq2_changes.style.hide(axis="index").format(precision=2)
 ```
 
-@fig-rq2-path shows that all 6 countries have higher GDP per capita in 2023 than in  2000, and all countries have lower fertility in 2023 than in 2000. 
+- @fig-rq2-path shows that all 6 countries have higher GDP per capita in 2023 than in  2000, and all countries have lower fertility in 2023 than in 2000. 
 However, the decreases were not continuous. Some countries had fertility rates increasing in the period between 2000 and 2023, although their rates were lower in 2023 than in 2000 at the end. 
-
-In addition, larger increases in GDP per capita were not always associated with larger decreases in fertility. 
+- In addition, larger increases in GDP per capita were not always associated with larger decreases in fertility. 
 @tbl-rq2-changes indicates that China's GDP per capita increased the most, by around 458%, and fertility rate decreased by 0.629 births per woman. 
 In comparison, Mexico's GDP per capita increased by 6.8%, but had the biggest absolute fertility decline, which was 0.804 births per woman. 
 Also, South Korea's GDP per capita increased by 104.6%, and fertility rate decreased by 0.759 births per woman. 
@@ -394,18 +402,18 @@ plt.show()
 
 # Compare each country's 2000 row (s = start) with its 2023 row (e = end)
 rq3_changes = duckdb.sql("""
-    SELECT s.country,
+    SELECT s.country AS "Country",
            ROUND(100 * (e.gdp_per_capita / s.gdp_per_capita - 1), 1)
-               AS gdp_change_pct,
+               AS "GDP change (%)",
            ROUND(e.female_lfpr - s.female_lfpr, 1)
-               AS female_lfpr_change_pts
+               AS "Female LFPR change (points)"
     FROM rq3_data AS s
     JOIN rq3_data AS e ON s.country_code = e.country_code
     WHERE s.year = 2000 AND e.year = 2023
-    ORDER BY gdp_change_pct DESC
+    ORDER BY "GDP change (%)" DESC
 """).df()
 
-rq3_changes
+rq3_changes.style.hide(axis="index").format(precision=1)
 ```
 
 Unlike life expectancy and fertility, female LFPR did not move in the same direction in all six countries (@fig-rq3-path). It rose in four countries and fell in China and the United States.
@@ -461,14 +469,13 @@ To go further, we would need participation data for prime-age women (25–54), m
 
 - ChatGPT and Claude were used to help modify the main() function in the pull script to download four indicators and save eight files.
 - For Data section, Claude was used to review the writing. It also suggested to add the start-and-end table and explained to us how it could be relevant, so we ended up including it. 
-- For RQ1, ChatGPT drafted the plotting loop (colors, start and end markers, country labels, and legend entries) and the logarithmic GDP axis configuration. 
-For the remaining code, ChatGPT helped correct typos and indentation errors. 
-- For RQ2, ChatGPT helped revise my initial SQL query and drafted the SQL queries for selecting endpoint years and calculating changes. It also drafted the plotting loop and logarithmic GDP axis configuration. ChatGPT also helped fix grammar, unnatural English sentences, indentation errors, and typos.
+- For RQ1, ChatGPT drafted the plotting loop (colors, start and end markers, country labels, and legend entries) and the logarithmic GDP axis configuration. For the remaining code, ChatGPT helped correct typos and indentation errors. 
+- For RQ2, ChatGPT helped revise the initial SQL query and drafted the SQL queries for selecting endpoint years and calculating changes. It also drafted the plotting loop and logarithmic GDP axis configuration. ChatGPT also helped fix grammar, unnatural English sentences, indentation errors, and typos.
 - For RQ3, Claude helped revise the plotting code (adapted from the RQ1 plot), and the SQL query for the table of changes. For written answer, Claude helped polish the phrases.
 
 # Contribution statement
 
 - Eika Zhou: Pulled script; Set up the initial container; Wrote research question; Completed all RQ1, including methods, results, limitations, and conclusion.
-- Erica Cao: wrote and edited the Data section, its summary tables, and corresponding limitations; edited the wording of the research question and its description, and the RQ1 limitations and conclusion. 
+- Erica Cao: Wrote and edited the Data section, its summary tables, and corresponding limitations; edited the wording of the research question and its description, and the RQ1 limitations and conclusion. Tested the container from a fresh clone; revised the RQ2 figure to match the other figures; standardised the three tables of changes.
 - Bonnie Tan: Tested container locally. Designed RQ2 analysis. Completed all RQ2 parts, including methods, results, limitations, and conclusion. 
 - Sylvie Hu: Tested the container from a fresh clone. Completed all RQ3 parts, including the data join, figure, table of changes, methods, results, limitations, and conclusion. Wrote the Main findings summary, removed dead code from the pull script, and wrote the README.
