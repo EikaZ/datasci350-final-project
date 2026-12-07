@@ -33,9 +33,10 @@ The rendered report appears at `output/report.html`.
 
 ## A note on commit history
 
-The number of commits per person does not reflect how much each person contributed. Some of us committed after adding or editing each chunk, while others wrote their part locally and committed it all at once. We divided the work so that each member wrote a comparable share of the report; see the Contribution statement at the end of `report.qmd` for who did what.
+We had different committing habits: some of us committed after adding or editing each chunk, while others wrote their part locally and committed it all at once. As a result, the number of commits per person varies, even though we aimed to share the work evenly. The Contribution statement at the end of `report.qmd` describes each member's part.
 
 ## Word Count
 
 Our total word count is: 
+
 Word count excluding contribution statement and AI acknowledgement is: 
