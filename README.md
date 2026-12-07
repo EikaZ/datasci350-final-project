@@ -1,4 +1,4 @@
-# Economic Growth, Health, and Family Change in Six Pacific-Rim Countries, 2000–2023
+# Economic Growth, Health, Fertility, and Women's Work in Six Pacific-Rim Countries, 2000-2023
 
 DATASCI 350 final project by Erica Cao, Sylvie Hu, Bonnie Tan, and Eika Zhou.
 
