@@ -399,9 +399,8 @@ rq3_changes = duckdb.sql("""
 rq3_changes.style.hide(axis="index").format(precision=1)
 ```
 
-Unlike life expectancy and fertility, female LFPR did not move in the same direction in all six countries (@fig-rq3-path). It rose in four countries and fell in China and the United States.
-
-@tbl-rq3-changes shows that the size of income growth did not predict the direction of change.
+- Unlike life expectancy and fertility, female LFPR did not move in the same direction in all six countries (@fig-rq3-path). It rose in four countries and fell in China and the United States.
+- @tbl-rq3-changes shows that the size of income growth did not predict the direction of change.
 China had by far the largest GDP growth (458%) but the largest fall in female LFPR (−7.7 points), and its line slopes steadily downward as income rose.
 Mexico had the smallest GDP growth (6.8%) but the largest rise (+8.5 points).
 Japan and South Korea, which both started below 50%, gained 5.7 and 6.7 points.
@@ -442,7 +441,7 @@ All three results suggest that economic growth alone does not fully explain chan
 
 - Claude was used to suggest suitable titles for the research question, specifically, it suggested to call the East Asian and North American countries involved "Pacific-Rim" countries. 
 - ChatGPT and Claude were used to help modify the main() function in the pull script to download four indicators and save eight files.
-- For the Data section, Claude reviewed the writing, suggested adding a start-and-end table, and drafted the plotting code. It also explained the table's relevance, so we chose to include it.
+- For the Data section, Claude reviewed the writing, suggested adding a start-and-end table, and drafted the table code. It also explained the table's relevance, so we chose to include it.
 - For RQ1, ChatGPT drafted the plotting loop (colors, start and end markers, country labels, and legend entries) and the logarithmic GDP axis configuration. For the remaining code, ChatGPT helped correct typos and indentation errors. For prose, ChatGPT helped check grammar mistakes and polish expression.
 - For RQ2, ChatGPT helped revise the initial SQL query and drafted the SQL queries for selecting endpoint years and calculating changes. It also drafted the plotting loop and logarithmic GDP axis configuration. ChatGPT also helped fix grammar, unnatural English sentences, indentation errors, and typos.
 - For RQ3, Claude helped revise the plotting code (adapted from the RQ1 plot), and the SQL query for the table of changes. For written answer, Claude helped polish the phrases.
